@@ -1,0 +1,26 @@
+<section class="slide tslide wide" id="inverse-problem" data-title="V. Forward Models vs. The Inverse Problem">
+<div class="act-kicker">V · Why Everything Ends in Inference &amp; the Inverse Problem</div>
+<h2>Detection is the beginning; solving the inverse problem is the goal</h2>
+<div class="two-col asymm">
+<div>
+<p>Every astrophysical observation defines an asymmetric pair of maps:</p>
+<ul>
+<li><b>Forward problem (causal, well-posed):</b> Given physical parameters \(\boldsymbol{\theta}\), General Relativity + detector response + noise statistics generate simulated data \(\mathbf{d} \sim p(\mathbf{d}\mid\boldsymbol{\theta})\).</li>
+<li class="step"><b>Inverse problem (ill-posed, noisy, degenerate):</b> Given one noisy realization \(\mathbf{d}_{\mathrm{obs}}\), infer the full posterior over physical parameters and compare competing hypotheses \(\mathcal{M}_k\):
+<div class="result">
+\[ p(\boldsymbol{\theta} \mid \mathbf{d}, \mathcal{M}) \;=\; \frac{p(\mathbf{d} \mid \boldsymbol{\theta}, \mathcal{M})\,p(\boldsymbol{\theta} \mid \mathcal{M})}{p(\mathbf{d} \mid \mathcal{M})}, \qquad Z_{\mathcal{M}} \equiv p(\mathbf{d}\mid\mathcal{M}) = \int p(\mathbf{d}\mid\boldsymbol{\theta},\mathcal{M})\,p(\boldsymbol{\theta}\mid\mathcal{M})\,d\boldsymbol{\theta} \]
+</div></li>
+<li class="step"><b>Why point estimates (MLE / SNR peaks) fail science:</b> Curved degeneracies, bimodal sky patches, and nuisance systematics (calibration, PSD, inclination) mean a single best-fit \(\hat{\boldsymbol{\theta}}\) misleads population and multi-messenger physics.</li>
+</ul>
+<div class="callout mm step">
+<b>Universal multi-messenger skeleton:</b> Replace GR waveforms with kilonova radiative transfer, neutrino effective areas (IceCube), or \(\gamma\)-ray IRFs (Fermi / CTAO) — the Bayesian inverse-problem architecture is <em>identical</em>.
+</div>
+</div>
+<div>
+<figure class="paper-fig">
+  <img src="figures/fig_three_paradigms.png" alt="Three paradigms of statistical inference: symbolic, likelihood-based, and simulation-based">
+  <figcaption><b>The evolution of inverse-problem inference:</b> From analytic/symbolic conjugate models, to explicit likelihood sampling (MCMC / Nested Sampling), to implicit <b>Simulation-Based Inference (SBI)</b> when the likelihood is intractable or too slow. <span class="cite">Figure adapted from C. Weniger (ICTP-SAIFR SBI Course) &amp; Cranmer, Brehmer &amp; Louppe (2020), PNAS 117, 30055.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>

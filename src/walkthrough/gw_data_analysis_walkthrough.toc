@@ -1,0 +1,36 @@
+\contentsline {section}{\numberline {1}Overview I: Signals, Noise \& Detection (Slides 1--11)}{4}{section.1}%
+\contentsline {subsection}{Slide 1: Gravitational-Wave Data Analysis}{4}{section*.1}%
+\contentsline {subsection}{Slide 2: I. Why GW Science Is a Data Problem}{4}{section*.2}%
+\contentsline {subsection}{Slide 3: I. Six Decades of GW Data Analysis}{5}{section*.3}%
+\contentsline {subsection}{Slide 4: II. End-to-End Interferometer Pipeline}{6}{section*.4}%
+\contentsline {subsection}{Slide 5: II. Anatomy of Interferometer Noise}{6}{section*.5}%
+\contentsline {subsection}{Slide 6: III. The Gravitational-Wave Observational Zoo}{7}{section*.6}%
+\contentsline {subsection}{Slide 7: III. Signal Classes \& Information Matrix}{8}{section*.7}%
+\contentsline {subsection}{Slide 8: IV. Stationary Noise \& Inner Product}{8}{section*.8}%
+\contentsline {subsection}{Slide 9: IV. Matched Filtering, Banks \& Vetoes}{9}{section*.9}%
+\contentsline {subsection}{Slide 10: Lab 1: Matched Filtering \& Glitch Veto}{9}{section*.10}%
+\contentsline {subsection}{Slide 11: IV. Unmodeled, Wavelet \& Cross-Correlation Methods}{10}{section*.11}%
+\contentsline {section}{\numberline {2}Overview II (Part A): The Inverse Problem \& Classical Inference (Slides 12--20)}{11}{section.2}%
+\contentsline {subsection}{Slide 12: V. Forward Models vs.~The Inverse Problem}{11}{section*.12}%
+\contentsline {subsection}{Slide 13: V. The Gravitational-Wave Likelihood}{11}{section*.13}%
+\contentsline {subsection}{Slide 14: V. 15D Parameter Space \& Iconic Degeneracies}{12}{section*.14}%
+\contentsline {subsection}{Slide 15: VI. Era 1: The Fisher Information Matrix}{13}{section*.15}%
+\contentsline {subsection}{Slide 16: VI. Era 2: Markov Chain Monte Carlo}{13}{section*.16}%
+\contentsline {subsection}{Slide 17: VI. Era 3: Nested Sampling \& Modern PE}{14}{section*.17}%
+\contentsline {subsection}{Slide 18: Lab 2: Fisher vs.~MCMC vs.~Nested Sampling}{14}{section*.18}%
+\contentsline {subsection}{Slide 19: VI. Accelerating Exact Likelihoods}{15}{section*.19}%
+\contentsline {subsection}{Slide 20: VI. Hierarchical Population \& Cosmology Inference}{16}{section*.20}%
+\contentsline {section}{\numberline {3}Overview II (Part B): Simulation-Based Inference (Slides 21--30)}{17}{section.3}%
+\contentsline {subsection}{Slide 21: VII. Why Classical Likelihoods Hit a Wall}{17}{section*.21}%
+\contentsline {subsection}{Slide 22: VII. History of SBI: ABC to Neural SBI}{17}{section*.22}%
+\contentsline {subsection}{Slide 23: VII. Bayes' Theorem Remains Paramount in SBI}{18}{section*.23}%
+\contentsline {subsection}{Slide 24: VII. The Neural SBI Trinity: NPE, NLE, NRE}{19}{section*.24}%
+\contentsline {subsection}{Slide 25: Lab 3a: Live NPE, NLE \& NRE Neural Trainers}{19}{section*.25}%
+\contentsline {subsection}{Slide 26: VII. SBI in Action for Gravitational Waves}{20}{section*.26}%
+\contentsline {subsection}{Slide 27: VII. Trusting Neural Posteriors: Calibration \& SBC}{21}{section*.27}%
+\contentsline {subsection}{Slide 28: Lab 3b: GW SBI, DINGO-IS, PPC \& Live SBC}{21}{section*.28}%
+\contentsline {subsection}{Slide 29: VII. The Complete Inference Landscape}{22}{section*.29}%
+\contentsline {subsection}{Slide 30: Ecosystem, Open Data \& Further Reading}{23}{section*.30}%
+\contentsline {section}{\numberline {4}Appendices (Slides 31--32) \& Anticipated PhD Q\&A Bank}{24}{section.4}%
+\contentsline {subsection}{Slide 31: Appendix A: Time Covariance $\to $ Whittle Likelihood}{24}{section*.31}%
+\contentsline {subsection}{Slide 32: Appendix B: Neural Importance Sampling (\texttt {\small \color {ink}DINGO-IS})}{24}{section*.32}%

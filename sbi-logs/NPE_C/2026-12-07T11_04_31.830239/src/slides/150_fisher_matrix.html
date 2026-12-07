@@ -1,0 +1,26 @@
+<section class="slide tslide wide" id="fisher-matrix" data-title="VI. Era 1: The Fisher Information Matrix">
+<div class="act-kicker">VI · Standard Inference Techniques (Historical Evolution)</div>
+<h2>Era 1 (1992–2008): The Fisher Information Matrix</h2>
+<p><b>History:</b> Introduced to GW astronomy by <b>Finn (1992)</b> and <b>Cutler &amp; Flanagan (1994)</b> to forecast parameter precision decades before first light. Linearize the waveform around truth: \(h(\boldsymbol{\theta}_0 + \Delta\boldsymbol{\theta}) \approx h(\boldsymbol{\theta}_0) + \partial_i h\,\Delta\theta^i\).</p>
+<div class="result">
+\[ \ln \mathcal{L}(\boldsymbol{\theta}) \;\approx\; -\frac{1}{2}\,\Delta\theta^i\,\Gamma_{ij}\,\Delta\theta^j + \text{const}, \qquad \Gamma_{ij} \;=\; \left\langle \frac{\partial h}{\partial \theta^i} \,\middle|\, \frac{\partial h}{\partial \theta^j} \right\rangle, \qquad \Sigma_{\mathrm{FIM}} \;=\; \Gamma^{-1} \;\propto\; \frac{1}{\rho^2} \]
+</div>
+<div class="two-col asymm step">
+<div>
+<ul>
+<li><b>Why it endured:</b> Costs only \(D+1\) waveform calls (milliseconds!), gives immediate scaling laws (\(\sigma_{\mathcal{M}_c}/\mathcal{M}_c \propto 1/\rho\), \(\sigma_{d_L}/d_L \propto 1/\rho\)), and remains indispensable for <b>3G observatory design</b> (Einstein Telescope, Cosmic Explorer, LISA; e.g. <code>GWBENCH</code>, <code>gwfast</code>).</li>
+<li class="step"><b>Vallisneri's Warning (2008):</b> <em>"Use and abuse of the Fisher information matrix"</em> (<i>PRD</i> 77, 042001, <a href="https://arxiv.org/abs/gr-qc/0703086" target="_blank" rel="noopener">gr-qc/0703086</a>):
+  <ul>
+  <li>Exact <b>only</b> in the asymptotic \(\rho \to \infty\) limit;</li>
+  <li><b>Ignores physical priors</b> (spills into \(d_L &lt; 0\), \(|\cos\iota| &gt; 1\), \(q &gt; 1\));</li>
+  <li><b>Blind to non-Gaussianity</b> (bananas, multimodal sky reflections, singular Jacobians at \(\iota = 0\)).</li>
+  </ul>
+</li>
+</ul>
+</div>
+<div>
+<div class="svgfig" data-figure="fisher-breakdown"></div>
+<p class="fig-cite">Gaussian Fisher approximation vs. exact non-Gaussian posterior at moderate SNR (cf. Vallisneri 2008, <i>PRD</i> 77, 042001).</p>
+</div>
+</div>
+</section>

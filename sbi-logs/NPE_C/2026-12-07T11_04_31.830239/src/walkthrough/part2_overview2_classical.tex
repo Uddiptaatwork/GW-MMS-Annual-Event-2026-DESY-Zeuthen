@@ -1,0 +1,185 @@
+% ==================== OVERVIEW II (PART A): SLIDES 12-20 ====================
+\section{Overview II (Part A): The Inverse Problem \& Classical Inference (Slides 12--20)}
+\markboth{Overview II: Classical Inference (Slides 12--20)}{Overview II: Classical Inference (Slides 12--20)}
+
+% ---------- SLIDE 12 ----------
+\slidehead{12}{V. Forward Models vs.~The Inverse Problem}{inverse-problem}{3.5 min $\cdot$ Cumul.~0:03.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Pivot the entire lecture from detection to inference: every astrophysical experiment ends by solving an ill-posed inverse problem via Bayes' theorem.
+\end{takeaway}
+
+\openbeat The Forward Problem bullet and the embedded figure (\code{fig\_three\_paradigms.png}, comparing forward modeling, likelihood-based inference, and simulation-based inference) are visible.
+
+\textbf{What to say:} ``Welcome back to Overview II! In the first session we found a signal buried in noise. Now comes the part that actually produces astrophysics — and the part that transfers 100\% directly across every experiment represented here at DESY. Every physical observation has an asymmetric pair of maps. Going \emph{forward} is causal and well-posed: pick masses, spins, and distance $\boldsymbol{\theta}$, run General Relativity + detector response + noise, and simulate data $\mathbf{d}$.''
+
+\begin{itemize}
+  \item \click{1} \textit{Inverse problem bullet + boxed Bayes' theorem appear.}
+    \[ p(\boldsymbol{\theta} \mid \mathbf{d}_{\mathrm{obs}}) \;=\; \frac{p(\mathbf{d}_{\mathrm{obs}} \mid \boldsymbol{\theta})\,p(\boldsymbol{\theta})}{p(\mathbf{d}_{\mathrm{obs}})} \;=\; \frac{\mathcal{L}(\mathbf{d}_{\mathrm{obs}} \mid \boldsymbol{\theta})\,\pi(\boldsymbol{\theta})}{Z} \]
+    ``Going \emph{backward} — the inverse problem — is ill-posed, noisy, and many-to-one. Bayes' theorem is the unique self-consistent rule that solves it, giving us \textbf{two} prized outputs: the \textbf{posterior} $p(\boldsymbol{\theta}\mid \mathbf{d}_{\mathrm{obs}})$ for parameter estimation, and the \textbf{evidence} $Z = \int \mathcal{L}\,\pi\,d\boldsymbol{\theta}$ for Bayesian model selection!''
+  \item \click{2} \textit{Why point estimates (MLE / SNR peaks) fail science appears.} ``Why can't we just report the single maximum-likelihood template? Because in 15 dimensions, curved degeneracies and multimodal sky rings mean the MLE can be wildly misleading — and without full posteriors you cannot marginalize over calibration nuisance parameters or stack populations honestly.''
+  \item \click{3} \textit{Universal multi-messenger skeleton appears.}
+\end{itemize}
+
+\begin{mmbridge}
+\textbf{Multi-messenger fusion is literally Bayes' theorem:} Replace GR waveforms with kilonova radiative transfer, IceCube neutrino effective areas, or CTAO/\code{Gammapy} IRFs. Joint multi-messenger inference on one event multiplies conditionally independent likelihoods: $p(\boldsymbol{\theta}\mid \mathbf{d}_{\mathrm{GW}}, \mathbf{d}_{\mathrm{EM}}, \mathbf{d}_\nu) \propto \mathcal{L}_{\mathrm{GW}}\,\mathcal{L}_{\mathrm{EM}}\,\mathcal{L}_\nu\,\pi(\boldsymbol{\theta})$.
+\end{mmbridge}
+\transition{So to turn Bayes' theorem into code for gravitational waves, what is $\mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta})$ — and where does it secretly crack?}
+
+% ---------- SLIDE 13 ----------
+\slidehead{13}{V. The Gravitational-Wave Likelihood}{gw-likelihood}{4 min $\cdot$ Cumul.~0:07.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Write down the multi-detector Whittle likelihood and immediately flag its four fragile assumptions — planting the exact seed for why SBI becomes essential later.
+\end{takeaway}
+
+\openbeat The multi-detector Whittle log-likelihood equation sits at the top:
+\[ \ln \mathcal{L}(\mathbf{d} \mid \boldsymbol{\theta}) \;=\; -\frac{1}{2}\sum_{k=1}^{K} \Big\langle d_k - h_k(\boldsymbol{\theta}) \,\Big|\, d_k - h_k(\boldsymbol{\theta}) \Big\rangle_k \;-\; \frac{1}{2}\sum_{k,j}\ln\!\Big(\tfrac{\pi T}{2} S_{n,k}(f_j)\Big) \]
+
+\textbf{What to say:} ``Because the residual $n_k = d_k - h_k(\boldsymbol{\theta})$ is assumed to be stationary Gaussian noise independent across our $K$ interferometers, the log-likelihood is simply $-\frac{1}{2}$ times the squared distance between data and waveform in our noise-weighted inner product!''
+
+\begin{itemize}
+  \item \click{1} \textit{Inner-product expansion appears:} $-\frac{1}{2}\langle d - h \mid d - h \rangle = -\frac{1}{2}\langle d\mid d\rangle + \langle d\mid h(\boldsymbol{\theta})\rangle - \frac{1}{2}\langle h(\boldsymbol{\theta})\mid h(\boldsymbol{\theta})\rangle$. ``Notice how cleanly this connects back to Overview I: the data-dependent term $\langle d \mid h(\boldsymbol{\theta})\rangle$ is literally the matched-filter overlap, balanced against the template's optimal SNR squared $-\frac{1}{2}\langle h\mid h\rangle$!''
+  \item \click{2} \textit{Collapsible discrete Whittle derivation appears.} Leave collapsed during the talk (tell students they can expand it later or see Appendix A, Slide 31).
+  \item \click{3} \textit{The Four Hidden Assumptions callout appears — dwell here!} ``Never write down a likelihood without staring at its fine print. Four strong assumptions are baked in here:
+    \begin{enumerate}
+      \item \textbf{Stationary, perfectly known $S_n(f)$:} In reality, finite-sample Welch PSD estimation turns Gaussian tails into Student-$t$ tails unless marginalized (\code{BayesLine}).
+      \item \textbf{Strictly Gaussian noise:} Breaks whenever a glitch overlaps the signal (like GW170817 in Livingston — rescued by \code{BayesWave} glitch subtraction!).
+      \item \textbf{Independent noise across detectors:} Breaks for correlated global Schumann magnetic fields (SGWB) or co-located triangular arms in Einstein Telescope.
+      \item \textbf{Zero waveform error:} Systematic errors in approximate GR models begin biasing posteriors at high SNR ($\rho \gtrsim 50\text{--}100$).
+    \end{enumerate}
+    Remember this list of four assumptions — we are coming straight back to it when we introduce SBI!''
+\end{itemize}
+\transition{Even when all four assumptions hold perfectly, why is sampling $p(\boldsymbol{\theta}\mid\mathbf{d})$ in 15+ dimensions still notoriously difficult?}
+
+% ---------- SLIDE 14 ----------
+\slidehead{14}{V. 15D Parameter Space \& Iconic Degeneracies}{degeneracies}{4.5 min $\cdot$ Cumul.~0:12}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Teach students the geometry of the 15D GW posterior — three iconic nonlinear degeneracies and mirror modes that every sampler has to conquer.
+\end{takeaway}
+
+\openbeat The 15D parameter breakdown (8 intrinsic + 7 extrinsic + tidal $\Lambda_{1,2}$, eccentricity, $\sim 20$ calibration spline nodes) and the 3-panel SVG (\code{degeneracy-trio}) are visible.
+
+\textbf{What to say:} ``A quasi-circular spinning binary black hole already has 15 physical parameters — 8 intrinsic ($m_1, m_2, \vec{\chi}_1, \vec{\chi}_2$) and 7 extrinsic ($\alpha, \delta, d_L, \iota, \psi, t_c, \phi_c$) — plus tidal deformabilities for neutron stars and $\sim 20$ calibration spline parameters! And the likelihood surface is NOT a nice 15D Gaussian ball. Look at these three famous GW posteriors:''
+
+\begin{itemize}
+  \item \click{1} \textit{Distance--Inclination ($d_L$--$\iota$) bullet appears.} \gesture{Point to Panel 1 of \code{degeneracy-trio}.} ``In the dominant $(2,2)$ mode, $h_+ \propto (1+\cos^2\iota)/(2d_L)$ and $h_\times \propto \cos\iota/d_L$. A face-on binary far away looks nearly identical to an edge-on binary nearby, creating this classic curved \textbf{banana} hugging $|\cos\iota| = 1$! Three ways break it: measuring both polarizations with misaligned detectors, detecting higher harmonics ($h_{33}, h_{21}$), or a \textbf{multi-messenger host-galaxy distance} (like NGC~4993 for GW170817)!''
+  \item \click{2} \textit{Mass Ratio--Effective Spin ($q$--$\chi_{\mathrm{eff}}$) bullet appears.} \gesture{Point to Panel 2.} ``Positive aligned spin delays merger (orbital hang-up), mimicking a more asymmetric mass ratio in the inspiral phase — carving a razor-thin diagonal banana in $(q, \chi_{\mathrm{eff}})$ while chirp mass $\mathcal{M}_c$ is pinned to $<1\%$.''
+  \item \click{3} \textit{Sky Triangulation \& Polarization Rings bullet appears.} \gesture{Point to Panel 3.} ``With two detectors (H1+L1), arrival time delay $\Delta t_{12}$ confines the source to a sky ring! Adding Virgo/KAGRA collapses the ring into disjoint islands — often with mirror reflection modes across the detector plane.''
+\end{itemize}
+\transition{Now let's watch how the field's inference algorithms evolved over 35 years to climb these curved, banana-shaped, multimodal mountains — starting with Era 1.}
+
+% ---------- SLIDE 15 ----------
+\slidehead{15}{VI. Era 1: The Fisher Information Matrix}{fisher-matrix}{3 min $\cdot$ Cumul.~0:15}{2 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Credit Fisher matrices for fast forecasting and scaling laws, while inoculating PhD students against using them at realistic finite SNR using Vallisneri's (2008) classic warning.
+\end{takeaway}
+
+\openbeat Historical note (Finn 1992; Cutler \& Flanagan 1994), linearized waveform formula, Fisher matrix $\Gamma_{ij} = \langle \partial_i h \mid \partial_j h \rangle$, $\Sigma = \Gamma^{-1}$, and the \code{fisher-breakdown} SVG are visible.
+
+\textbf{What to say:} ``In the 1990s, full Bayesian sampling was computationally out of reach. Lee Finn (1992) and Curt Cutler \& \'Eanna Flanagan (1994) linearized $h(\boldsymbol{\theta}_0 + \Delta\boldsymbol{\theta}) \approx h(\boldsymbol{\theta}_0) + \partial_i h\,\Delta\theta^i$, collapsing the likelihood to a local Gaussian whose inverse covariance is the \textbf{Fisher Information Matrix} $\Gamma_{ij} = \langle \partial_i h \mid \partial_j h \rangle$.''
+
+\begin{itemize}
+  \item \click{1} \textit{Why it endured bullet appears.} ``Why do we still use Fisher codes (\code{GWBENCH}, \code{gwfast}) today? Because computing $\Gamma$ takes only $D+1$ waveform calls — milliseconds! — and gives immediate analytic scaling laws ($\sigma \propto 1/\rho$) for designing 3G observatories like Einstein Telescope, Cosmic Explorer, and LISA (just like Fisher forecasts for CTAO or Euclid).''
+  \item \click{2} \textit{Vallisneri's Warning (2008) appears.} \gesture{Point to the red Fisher ellipse spilling past $\cos\iota = 1$ in the SVG.} ``Never confuse a Fisher forecast with real parameter estimation! Michele Vallisneri's famous 2008 paper (\emph{Use and abuse of the Fisher information matrix}) proved why: Fisher is purely local, blind to multimodal sky rings, ignores physical prior boundaries (happily assigning probability to $\cos\iota = 1.3$ or $q = 1.2$!), and breaks down whenever SNR is moderate ($\rho \lesssim 20\text{--}30$).''
+\end{itemize}
+\transition{To capture curved bananas, physical priors, and finite-SNR reality, the field transitioned to stochastic sampling — Era 2: MCMC.}
+
+% ---------- SLIDE 16 ----------
+\slidehead{16}{VI. Era 2: Markov Chain Monte Carlo}{mcmc-era}{4 min $\cdot$ Cumul.~0:19}{5 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Explain Metropolis--Hastings cleanly in 4 visual steps, highlight GW-driven innovations (Parallel Tempering \& RJMCMC), and pinpoint the two exact bottlenecks that motivated Nested Sampling.
+\end{takeaway}
+
+\openbeat The historical lineage line is visible: Metropolis (1953) / Hastings (1970) $\to$ Christensen \& Meyer (1998, 2001) $\to$ \code{LALInferenceMCMC} (Veitch et al.~2015), \code{PTMCMC}, \code{emcee}, and Cornish's trans-dimensional \textbf{RJMCMC} (\code{BayesWave}).
+
+\textbf{What to say:} ``Nelson Christensen and Renate Meyer brought Bayesian MCMC into GW astronomy in 1998, culminating in \code{LALInferenceMCMC}, which produced the GW150914 posteriors. Here is the entire algorithm in four panels:''
+
+\begin{itemize}
+  \item \click{1} \textit{Panel 1 (\code{mcmc-step1}) appears.} ``\textbf{1. Propose} a trial point $\boldsymbol{\theta}' \sim q(\boldsymbol{\theta}'\mid\boldsymbol{\theta}_t)$ in 15D space.''
+  \item \click{2} \textit{Panel 2 (\code{mcmc-step2}) appears.} ``\textbf{2. Accept or Reject} with Metropolis--Hastings probability $\alpha = \min\!\big(1, \frac{\mathcal{L}(\boldsymbol{\theta}')\pi(\boldsymbol{\theta}')q(\boldsymbol{\theta}_t\mid\boldsymbol{\theta}')}{\mathcal{L}(\boldsymbol{\theta}_t)\pi(\boldsymbol{\theta}_t)q(\boldsymbol{\theta}'\mid\boldsymbol{\theta}_t)}\big)$. Look at the miracle: the intractable evidence $Z$ \emph{cancels cleanly out of the ratio}!''
+  \item \click{3} \textit{Panel 3 (\code{mcmc-step3}) appears.} ``\textbf{3. Parallel Tempering:} Because cold chains get stuck in one sky island, run heated chains $p_\beta \propto \mathcal{L}^\beta \pi$ ($\beta \in [0,1]$) that roam freely across valleys and periodically swap states down to $\beta = 1$. Also shout out Neil Cornish's \textbf{Reversible-Jump MCMC} in \code{BayesWave}, which jumps across \emph{dimensions} to choose the number of glitch wavelets!''
+  \item \click{4} \textit{Panel 4 (\code{mcmc-step4}) appears.} ``\textbf{4. Diagnostics:} Discard burn-in and thin by the integrated autocorrelation time $\tau_{\mathrm{int}}$ so your effective independent sample size $N_{\mathrm{eff}} = N / \tau_{\mathrm{int}} \gg 10^3$.''
+  \item \click{5} \textit{Bottom struggle note appears.} ``Two classic pain points kept GW analysts awake at night: isotropic proposals get crushed inside razor-thin curved bananas without clever physics jumps, and — because $Z$ canceled out — vanilla MCMC does \textbf{not} directly give you the Bayesian evidence $Z$ for model selection!''
+\end{itemize}
+\transition{Solving that exact evidence problem — and handling disconnected modes naturally — launched Era 3.}
+
+% ---------- SLIDE 17 ----------
+\slidehead{17}{VI. Era 3: Nested Sampling \& Modern PE}{nested-sampling}{4 min $\cdot$ Cumul.~0:23}{6 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Convey John Skilling's brilliant geometric trick (turning a $D$-D integral into a 1D prior-volume compression) and explain why \code{Bilby + dynesty} became today's LVK gold standard.
+\end{takeaway}
+
+\openbeat Historical lineage bar is visible: John Skilling (2004, 2006) $\to$ \code{MultiNest} (Feroz \& Hobson 2008) $\to$ \code{LALInferenceNest} (Veitch \& Vecchio 2010) $\to$ \code{dynesty} (Speagle 2020) inside \code{Bilby} (Ashton et al.~2019) and \code{Parallel Bilby} (Smith et al.~2020).
+
+\textbf{What to say:} ``In 2004, John Skilling flipped the entire sampling problem on its head. Instead of walking randomly hoping to map every peak, Skilling targeted the Bayesian evidence $Z$ directly:''
+
+\begin{itemize}
+  \item \click{1} \textit{Core idea + 1D integral equation appear:} $Z = \int_0^1 \mathcal{L}(X)\,dX$ where $X(\lambda) = \int_{\mathcal{L}(\boldsymbol{\theta})>\lambda} \pi(\boldsymbol{\theta})\,d\boldsymbol{\theta}$. ``Think of slicing a mountain horizontally by altitude $\mathcal{L}$ from sea level up to the summit, measuring the shrinking horizontal area $X(\mathcal{L})$ at each slice!''
+  \item \click{2} \textit{Algorithm bullet appears.} ``Draw $N_{\mathrm{live}}$ points from the prior. At every iteration $k$, throw away the \emph{lowest-likelihood} point $\mathcal{L}_k$ (recording it as a `dead point') and replace it with a brand-new point sampled from the prior restricted strictly to $\mathcal{L}(\boldsymbol{\theta}) > \mathcal{L}_k$. Statistically, the remaining prior volume contracts exponentially: $X_k \approx e^{-k/N_{\mathrm{live}}}$!''
+  \item \click{3} \textit{Two prizes at once appears.} ``You get \textbf{both} prizes in one run: summing $\Delta Z_k = \mathcal{L}_k \Delta X_k$ yields the evidence $Z$ directly, and weighting the dead points by $w_k = \mathcal{L}_k \Delta X_k / Z$ gives exact posterior samples!''
+  \item \click{4} \textit{Model selection via Bayes factors appears.} ``That gives us rigorous Bayes factors $\mathcal{B}_{12} = Z_1 / Z_2$ for every big question in GW science: signal vs.~glitch, spin precession vs.~aligned, tidal neutron star vs.~black hole, GR vs.~non-GR!''
+  \item \click{5} \textit{SVG (\code{nested-compression}) appears.} \click{6} \textit{Caption appears (hit twice cleanly).} \gesture{Point to the peak of $\mathcal{L}(X)\,dX$ at $-\ln X \approx D_{\mathrm{KL}}$.} ``Notice where the posterior mass concentrates — in a narrow `typical set' shell at information gain $D_{\mathrm{KL}}$ nats inside the prior! The cost: $10^6\text{--}10^8$ likelihood evaluations in 15D.''
+\end{itemize}
+\transition{Let's compare all three classical eras — Fisher, MCMC, and Nested Sampling — live on curved and multimodal GW posteriors right now!}
+
+% ---------- SLIDE 18 ----------
+\slidehead{18}{Lab 2: Fisher vs.~MCMC vs.~Nested Sampling}{inference-explorer}{5.5 min $\cdot$ Cumul.~0:28.5}{3 clicks (lookout answers)}
+\begin{takeaway}
+\textbf{Core goal:} Visually cement Fisher breakdown, multi-messenger degeneracy breaking (GW170817 + NGC~4993!), and Nested Sampling's superiority on multimodal posteriors and exact $\ln Z$.
+\end{takeaway}
+
+\begin{demo}{Fisher vs.~MCMC vs.~Nested Sampling (\wanchor{inference-explorer})}
+\begin{enumerate}
+  \item \textbf{Initial state (\code{d\_L vs cos iota}, MCMC):} Point immediately to the dashed Fisher ellipse poking straight past the physical wall $\cos\iota = 1$ (red warning tag: \code{Fisher spills past |cos $\iota$| $\le$ 1!}) while the exact Bayesian posterior curves cleanly into the famous GW banana. Click \textbf{Run} (or \textbf{Step}) to watch live Metropolis--Hastings samples trace the curved ridge (acceptance $\sim 35\%$). \textit{(\click{1} reveals Lookout Answer 1.)}
+  \item \textbf{Action 1 — Multi-Messenger Moment (Toggle \code{EM Host Prior}):} \askroom{Suppose ZTF or Rubin finds the kilonova host galaxy at $d_L = 40.5 \pm 2.4\ \mathrm{Mpc}$ — what happens to our inclination measurement?} Check \textbf{EM Host Prior} $\to$ a razor-sharp horizontal slice cuts across the banana, collapsing the uncertainty in $\cos\iota$ immediately! Explain: ``That is literally how GW170817 + NGC~4993 pinned the jet inclination and $H_0$.'' Uncheck \code{EM Host Prior} and briefly toggle \textbf{Higher Mode (3,3)} to show how intrinsic GW higher harmonics also bend and break the degeneracy! \textit{(\click{2} reveals Answer 2.)}
+  \item \textbf{Action 2 — Switch Engine to \code{Nested Sampling} \& Scenario to \code{Bimodal Sky / Mode}:} Click \textbf{Nested Sampling}, switch dropdown to \textbf{Bimodal}, and click \textbf{Run} (or click \textbf{Step} several times). Point to two wins simultaneously:
+  \begin{itemize}
+    \item On the 2D plot, live points split and climb \textbf{both} separated peaks cleanly (whereas vanilla MCMC gets trapped in one mode!).
+    \item In the readout bar and bottom-right $\ln\mathcal{L}$ vs.~$-\ln X$ plot, compare the live estimate \code{Est.~ln Z\^{}} ($\approx \mathbf{-2.80}$) against \code{exact ln Z} ($\mathbf{-2.57}$) — and if time permits, flash \code{q vs chi\_eff} ($\ln\hat{Z} = \mathbf{-1.86}$ vs.~exact $\mathbf{-1.91}$)! \textit{(\click{3} reveals Answer 3.)}
+  \end{itemize}
+\end{enumerate}
+\end{demo}
+\transition{Before we move to Simulation-Based Inference, let's give fair credit to the classical likelihood community: between 2010 and 2025, they squeezed a thousandfold speedup out of exact likelihoods.}
+
+% ---------- SLIDE 19 ----------
+\slidehead{19}{VI. Accelerating Exact Likelihoods}{accelerators}{3 min $\cdot$ Cumul.~0:31.5}{1 click}
+\begin{takeaway}
+\textbf{Core goal:} Show that modern likelihood-based GW PE is no longer slow — Relative Binning, ROQ, JAX/GPU differentiable HMC, and flow-assisted Nested Sampling achieve $10^2\text{--}10^3\times$ speedups while preserving the exact Whittle likelihood.
+\end{takeaway}
+
+\openbeat Problem framing (128 s BNS = $2\times 10^5$ bins; ET = hours!) and the \code{relbin-speedup} SVG (200,000 uniform bins compressed to $\sim 200$ adaptive relative-binning nodes + runtime comparison bar chart) are visible.
+
+\textbf{What to say:} ``A binary neutron star in band from 20 Hz lasts 128 seconds ($\sim 2\times 10^5$ frequency bins); in Einstein Telescope from 2 Hz, it lasts \emph{hours}! Evaluating $10^7$ naive likelihoods would take weeks. Look how four mathematical breakthroughs cut that by $10^3\times$:''
+
+\begin{itemize}
+  \item \click{1} \textit{All 4 acceleration cards appear.} Keep it brisk ($\sim 30$ s each):
+  \begin{enumerate}
+    \item \textbf{Analytic Marginalization:} Integrate out coalescence phase $\phi_c$ (Bessel $I_0$), distance $d_L$ (1D quadrature), and arrival time $t_c$ (FFT) inside the likelihood — slicing 3--4 dimensions off the sampler!
+    \item \textbf{Relative Binning / Heterodyning (Cornish 2010; Zackay, Dai \& Venumadhav 2018):} \gesture{Point to the adaptive nodes in the SVG.} ``While $h(f;\boldsymbol{\theta})$ oscillates $10^4$ times, the \emph{ratio} $h(f;\boldsymbol{\theta})/h(f;\boldsymbol{\theta}_0)$ against a fiducial high-SNR waveform varies slowly! Evaluating on just $\sim 200$ frequency nodes achieves $<10^{-3}$ log-likelihood error at $10^3\times$ speed!'' (Mention \textbf{ROQ} reduced-order quadrature as its sibling.)
+    \item \textbf{Differentiable GPU Waveforms (\code{ripple} + \code{jim}/\code{flowMC}, Wong et al.~2023):} ``Rewrite waveforms in JAX for exact autodiff gradients $\nabla_{\boldsymbol{\theta}}\ln\mathcal{L}$ on GPUs $\implies$ full BNS PE in minutes.''
+    \item \textbf{Flow-Assisted Nested Sampling (\code{nessai}, Williams et al.~2021):} ``Embed a normalizing flow \emph{inside} Nested Sampling to propose new live points directly inside $\mathcal{L} > \mathcal{L}_k$ — exact likelihood, $10\times$ fewer calls.''
+  \end{enumerate}
+\end{itemize}
+\transition{Now suppose we've run fast Bayesian PE on all 218 events in GWTC-4.0. How do we combine 218 noisy, biased detections to measure the astrophysics of the entire Universe?}
+
+% ---------- SLIDE 20 ----------
+\slidehead{20}{VI. Hierarchical Population \& Cosmology Inference}{hierarchical}{4 min $\cdot$ Cumul.~0:35.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Derive why you cannot simply histogram MAP black-hole masses — you must marginalize single-event uncertainties AND divide by $p_{\mathrm{det}}(\boldsymbol{\Lambda})^N$ to beat Malmquist selection bias.
+\end{takeaway}
+
+\openbeat The hierarchical population likelihood equation and the \code{gwtc-population} SVG (modeled on GWTC-3/4 primary black hole mass distribution showing naive observed counts vs.~selection-corrected astrophysical power-law + $\sim 10\,M_\odot$ and $\sim 35\,M_\odot$ peaks) are visible.
+
+\textbf{What to say:} ``One binary gives you two masses. Combining 218 candidates in GWTC-4.0 tells us how stars die, how binaries form, and how fast the Universe expands ($H_0$). Look at the hierarchical likelihood equation at the top:''
+\[ p(\{\mathbf{d}_i\}_{i=1}^{N} \mid \boldsymbol{\Lambda}) \;\propto\; \prod_{i=1}^{N} \frac{\int p(\mathbf{d}_i \mid \boldsymbol{\theta}_i)\,\pi(\boldsymbol{\theta}_i \mid \boldsymbol{\Lambda})\,d\boldsymbol{\theta}_i}{p_{\mathrm{det}}(\boldsymbol{\Lambda})} \]
+``In the numerator, we never plug in a single point estimate — we recycle our single-event posterior samples via importance reweighting $\frac{1}{S}\sum_s \frac{\pi(\boldsymbol{\theta}_{i,s}\mid\boldsymbol{\Lambda})}{\pi_0(\boldsymbol{\theta}_{i,s})}$. Now look at the denominator:''
+
+\begin{itemize}
+  \item \click{1} \textit{Malmquist bias bullet appears.} \gesture{Point to the huge gap between the dashed observed distribution and solid astrophysical curve in the SVG.} ``GW search volume scales viciously with chirp mass: $V_{\mathrm{obs}} \propto \mathcal{M}_c^{15/6}$! A $30+30\,M_\odot$ merger is visible in $\sim 100\times$ more cosmic volume than a $10+10\,M_\odot$ merger. If you just histogram detected masses, you'd think the Universe is mostly $35\,M_\odot$ black holes! Dividing by $p_{\mathrm{det}}(\boldsymbol{\Lambda})$ — measured via millions of synthetic injections through our real search pipelines — reveals the steep true astrophysical spectrum with its $\sim 10\,M_\odot$ and $\sim 35\,M_\odot$ overdensities.''
+  \item \click{2} \textit{Standard Sirens ($H_0$) bullet appears.} ``The exact same framework measures $H_0$: \textbf{bright sirens} (GW170817 + NGC~4993) pair $d_L$ directly with spectroscopic $z$; \textbf{dark sirens} cross-correlate 3D GW localization volumes with galaxy catalogs or mass-spectrum features (`spectral sirens')!''
+  \item \click{3} \textit{Multi-messenger transfer callout appears.}
+\end{itemize}
+
+\begin{mmbridge}
+\textbf{Exact DESY multi-messenger twin:} Every diffuse flux spectrum in IceCube (effective area $A_{\mathrm{eff}}(E,\delta)$), luminosity function in Fermi/CTAO (\code{Gammapy}), and supernova rate in Rubin uses this \emph{exact} inhomogeneous-Poisson hierarchical likelihood with Monte-Carlo selection injections!
+\end{mmbridge}
+\transition{So classical likelihood inference — accelerated by relative binning and stacked hierarchically — carried us through GWTC-4.0. Why, then, is the field now racing into Simulation-Based Inference?}

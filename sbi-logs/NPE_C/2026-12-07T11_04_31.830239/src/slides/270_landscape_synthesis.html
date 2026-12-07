@@ -1,0 +1,81 @@
+<section class="slide tslide wide" id="landscape-synthesis" data-title="VII. The Complete Inference Landscape">
+<div class="act-kicker">Synthesis · Choosing the Right Tool in GWs &amp; Multi-Messenger Astrophysics</div>
+<h2>The complete inference landscape — and how it transfers</h2>
+<table class="kernels large">
+<tr>
+  <th>Method</th>
+  <th>Explicit \(\mathcal{L}\)?</th>
+  <th>Amortized?</th>
+  <th>Non-Gaussian / implicit noise?</th>
+  <th>Evidence \(Z\)?</th>
+  <th>Best used when…</th>
+  <th>Multi-messenger twin</th>
+</tr>
+<tr>
+  <td><b>Fisher Matrix</b><br>(Finn 1992)</td>
+  <td>Yes (Gaussian)</td>
+  <td>No (fast)</td>
+  <td>No</td>
+  <td>No</td>
+  <td>High-SNR forecasting &amp; 3G observatory trade studies (<code>ET</code>/<code>CE</code>/<code>LISA</code>)</td>
+  <td>Instrument sensitivity &amp; survey-design forecasts (CTAO, Rubin)</td>
+</tr>
+<tr>
+  <td><b>MCMC / PTMCMC / RJMCMC</b><br>(<code>LALInference</code>, <code>BayesWave</code>)</td>
+  <td>Yes</td>
+  <td>No</td>
+  <td>Only if explicitly modeled</td>
+  <td>Hard (TI)</td>
+  <td>Flexible custom / trans-dimensional models (variable glitches, LISA global fit)</td>
+  <td>Joint SED + spatial spectral fits (Fermi, H.E.S.S., X-ray)</td>
+</tr>
+<tr>
+  <td><b>Nested Sampling</b><br>(<code>dynesty</code> / <code>Bilby</code>)</td>
+  <td>Yes</td>
+  <td>No</td>
+  <td>Only if explicitly modeled</td>
+  <td><b>Yes (direct)</b></td>
+  <td>Gold-standard offline GW PE &amp; Bayes-factor model selection (GR, EoS)</td>
+  <td>Cosmological model selection; kilonova lightcurve fitting</td>
+</tr>
+<tr>
+  <td><b>Accelerated \(\mathcal{L}\) + Flows</b><br>(Rel. Binning, <code>jim</code>, <code>nessai</code>)</td>
+  <td>Yes</td>
+  <td>No</td>
+  <td>Only if explicitly modeled</td>
+  <td>Yes (<code>nessai</code>)</td>
+  <td>Long signals (BNS / 3G) with tractable Gaussian likelihood + GPU speed</td>
+  <td>Differentiable forward simulators with HMC/NUTS</td>
+</tr>
+<tr>
+  <td><b>Rejection ABC</b><br>(Rubin 1984)</td>
+  <td><b>No</b></td>
+  <td>No</td>
+  <td><b>Yes</b></td>
+  <td>Approximate</td>
+  <td>Low-D pedagogical baselines (\(\le 3\) params) with obvious summary stats</td>
+  <td>Early cosmology &amp; cosmic-ray population studies</td>
+</tr>
+<tr class="ours">
+  <td><b>NPE / FMPE (+ IS)</b><br>(<code>DINGO</code>, <code>DINGO-IS</code>, <code>DINGO-BNS</code>)</td>
+  <td><b>No</b> (optional for IS!)</td>
+  <td><b>Yes (ms–s!)</b></td>
+  <td><b>Yes</b></td>
+  <td><b>Yes (via IS)</b></td>
+  <td>Real-time alerts, large catalogs (\(10^3\text{–}10^5\) events), certified exact via IS</td>
+  <td>Real-time kilonova / GRB / IceCube fast reconstruction</td>
+</tr>
+<tr class="highlight">
+  <td><b>NRE / TMNRE</b><br>(<code>peregrine</code>, <code>saqqara</code>, <code>swyft</code>)</td>
+  <td><b>No</b></td>
+  <td>Targeted or amortized</td>
+  <td><b>Yes</b></td>
+  <td>Marginal ratios</td>
+  <td>Expensive simulators, overlapping signals, heavy nuisance marginalization</td>
+  <td>Strong lensing, 21-cm, diffuse \(\gamma\)-ray &amp; \(\nu\) foregrounds</td>
+</tr>
+</table>
+<div class="callout mm step">
+<b>Take-home message for multi-messenger PhD students:</b> Gravitational-wave data analysis is a living laboratory for modern astrostatistics. Whether you measure interferometric strain, Cherenkov showers, IceCube muons, or kilonova spectra, you are solving the <em>same inverse problem</em>: model your noise honestly, choose likelihood-based or simulation-based inference according to tractability and amortization needs, and <b>always validate calibration and systematics</b>.
+</div>
+</section>

@@ -1,0 +1,24 @@
+<section class="slide tslide wide" id="nested-sampling" data-title="VI. Era 3: Nested Sampling & Modern PE">
+<div class="act-kicker">VI · Standard Inference Techniques (Historical Evolution)</div>
+<h2>Era 3 (2004–Present): Nested Sampling &amp; Bayesian evidence</h2>
+<p><b>History:</b> Invented by <b>John Skilling (2004, 2006)</b> to compute the evidence \(Z\) directly \(\to\) <code>MultiNest</code> (Feroz &amp; Hobson 2008) \(\to\) <code>LALInferenceNest</code> (Veitch &amp; Vecchio 2010) \(\to\) <b><code>dynesty</code></b> (Speagle 2020) inside <b><code>Bilby</code></b> (Ashton et al. 2019, <i>ApJS</i> 241, 27) and <code>Parallel Bilby</code> (Smith et al. 2020) — today's standard LVK likelihood-based PE engine.</p>
+<div class="two-col asymm">
+<div>
+<div class="step">
+<p><b>Core idea:</b> Map the \(D\)-dimensional evidence integral onto a <b>1D integral over prior volume</b> \(X(\lambda) = \int_{\mathcal{L}(\boldsymbol{\theta}) &gt; \lambda} \pi(\boldsymbol{\theta})\,d\boldsymbol{\theta} \in [0, 1]\):</p>
+<div class="result">
+\[ Z \;=\; \int \mathcal{L}(\boldsymbol{\theta})\,\pi(\boldsymbol{\theta})\,d\boldsymbol{\theta} \;=\; \int_0^1 \mathcal{L}(X)\,dX \;\approx\; \sum_{k} \mathcal{L}_k\,\Delta X_k \]
+</div>
+</div>
+<ul>
+<li class="step"><b>Algorithm:</b> Draw \(N_{\mathrm{live}}\) points from the prior. At step \(k\), discard the lowest-likelihood point \(\mathcal{L}_k\) (which compresses remaining volume by \(X_k \approx e^{-k/N_{\mathrm{live}}}\)) and replace it with a new prior sample constrained to \(\mathcal{L}(\boldsymbol{\theta}) &gt; \mathcal{L}_k\).</li>
+<li class="step"><b>Two prizes at once:</b> Weighted dead points \(w_k \propto \mathcal{L}_k \Delta X_k\) yield posterior samples <b>and</b> the evidence \(Z\) (with a principled stopping rule \(\Delta \ln Z &lt; \epsilon\)).</li>
+<li class="step"><b>Model selection via Bayes factors \(\mathcal{B}_{12} = Z_1 / Z_2\):</b> Signal vs. glitch, spin precession vs. aligned, tidal NS vs. BBH, GR vs. modified gravity!</li>
+</ul>
+</div>
+<div>
+<div class="svgfig step" data-figure="nested-compression"></div>
+<p class="fig-cite step">Prior-volume compression \(X_k \approx e^{-k/N_{\mathrm{live}}}\) and posterior weight density \(\mathcal{L}(X)\,dX\) peaking at typical set \(-\ln X \approx H_{\mathrm{KL}}\) (after Skilling 2006; Ashton et al., <i>Nature Reviews Methods Primers</i> 2, 39, 2022).</p>
+</div>
+</div>
+</section>

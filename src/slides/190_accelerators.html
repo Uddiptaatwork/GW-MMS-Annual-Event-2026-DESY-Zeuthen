@@ -1,0 +1,21 @@
+<section class="slide tslide wide" id="accelerators" data-title="VI. Accelerating Exact Likelihoods">
+<div class="act-kicker">VI · Standard Inference Techniques (Modern Accelerators)</div>
+<h2>Before leaving likelihoods: squeezing \(10^3\times\) speed out of \(\mathcal{L}\)</h2>
+<p>A binary neutron star in band from \(20\ \mathrm{Hz}\) lasts \(\sim 128\ \mathrm{s}\) (\(\sim 2\times 10^5\) frequency bins); in Einstein Telescope (\(2\ \mathrm{Hz}\)), <b>hours</b>! Standard likelihood evaluation × \(10^7\) sampler steps becomes prohibitive. Between 2010 and 2025, four mathematical breakthroughs transformed exact likelihood PE:</p>
+<div class="svgfig wide" data-figure="relbin-speedup"></div>
+<p class="fig-cite">Relative Binning / Heterodyned Likelihood: dividing a candidate waveform \(\tilde{h}(f)\) by a fiducial best-fit \(\tilde{h}_0(f)\) removes fast phase oscillations, allowing \(O(10^2)\) coarse bins instead of \(10^5\) (adapted from Cornish 2010, <a href="https://arxiv.org/abs/1007.4820" target="_blank" rel="noopener">arXiv:1007.4820</a>; Zackay, Dai &amp; Venumadhav 2018, <a href="https://arxiv.org/abs/1806.08792" target="_blank" rel="noopener">arXiv:1806.08792</a>).</p>
+<div class="two-col step">
+<div>
+<ul>
+<li><b>1. Analytic Marginalization:</b> Integrate over coalescence phase \(\phi_c\) (Bessel \(I_0\)), luminosity distance \(d_L\) (1D quadrature lookup), and arrival time \(t_c\) (FFT) analytically — reducing dimension and smoothing narrow peaks (Thrane &amp; Talbot 2019).</li>
+<li><b>2. Reduced Order Quadrature (ROQ):</b> Empirical interpolation builds a reduced basis of waveforms so inner products sum over \(O(10^2)\) optimal frequency nodes instead of \(10^5\) (Canizares et al. 2015; Smith et al. 2016).</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>3. Relative Binning / Heterodyning:</b> Near the peak, the ratio \(r(f) = \tilde{h}(f)/\tilde{h}_0(f)\) varies smoothly and is linear inside wide frequency bins — giving \(10^3\text{–}10^4\times\) speedup for BNS (Cornish 2010; Zackay et al. 2018; Leslie et al. 2021).</li>
+<li><b>4. Differentiable Physics + Flow-Assisted Sampling:</b> JAX waveforms (<code>ripple</code>) + normalizing-flow-enhanced MCMC/HMC (<b><code>jim</code> / <code>flowMC</code></b>, Wong et al. 2023) and flow-assisted Nested Sampling (<b><code>nessai</code></b>, Williams et al. 2021) bring full BNS PE down to <b>minutes on a single GPU</b>.</li>
+</ul>
+</div>
+</div>
+</section>

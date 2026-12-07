@@ -1,0 +1,23 @@
+<section class="slide tslide wide" id="hierarchical" data-title="VI. Hierarchical Population & Cosmology Inference">
+<div class="act-kicker">VI · From Single Events to Populations &amp; Cosmology</div>
+<h2>Stacking \(N\) noisy, selection-biased events: Hierarchical Bayes</h2>
+<p>One event measures one binary. Combining <b>218 candidates (GWTC-4.0, LVK 2025)</b> measures astrophysical formation channels, the nuclear EoS, and cosmic expansion \(H_0\) — <em>provided we correct for selection bias!</em></p>
+<div class="two-col asymm">
+<div>
+<div class="result">
+\[ p(\{\mathbf{d}_i\}_{i=1}^{N} \mid \boldsymbol{\Lambda}) \;\propto\; \prod_{i=1}^{N} \frac{\int p(\mathbf{d}_i \mid \boldsymbol{\theta}_i)\,\pi(\boldsymbol{\theta}_i \mid \boldsymbol{\Lambda})\,d\boldsymbol{\theta}_i}{\xi(\boldsymbol{\Lambda})}, \qquad \xi(\boldsymbol{\Lambda}) = \int P_{\mathrm{det}}(\boldsymbol{\theta})\,\pi(\boldsymbol{\theta} \mid \boldsymbol{\Lambda})\,d\boldsymbol{\theta} \]
+</div>
+<ul>
+<li class="step"><b>Malmquist bias in GWs:</b> Search volume scales steeply with chirp mass, \(V_{\mathrm{obs}} \propto \mathcal{M}_c^{15/6}\)! A \(30+30\,M_\odot\) BBH is visible \(\sim 50\times\) farther (in volume!) than a \(10+10\,M_\odot\) BBH. Omitting \(\xi(\boldsymbol{\Lambda})\) completely distorts the inferred mass function.<span class="fn">Mandel, Farr &amp; Gair (2019, <i>MNRAS</i> 486, 1086, <a href="https://arxiv.org/abs/1809.02063" target="_blank" rel="noopener">arXiv:1809.02063</a>); Thrane &amp; Talbot (2019, <i>PASA</i> 36, e010). In practice, the single-event integral is estimated by importance-reweighting posterior samples \(\theta_{i,s} \sim p(\theta_i\mid d_i)\) by \(\pi(\theta_{i,s}\mid\Lambda)/\pi_{\mathrm{PE}}(\theta_{i,s})\), and \(\xi(\Lambda)\) by reweighting simulated found injections!</span></li>
+<li class="step"><b>Standard Sirens (\(H_0\)):</b> <em>Bright sirens</em> (GW170817 + NGC 4993) give direct \(d_L\text{–}z\); <em>dark sirens</em> cross-correlate 3D GW localization volumes with galaxy catalogs (Schutz 1986; Chen et al. 2018; LVK 2023/2025).</li>
+</ul>
+<div class="callout mm step">
+<b>Multi-messenger transfer:</b> This exact inhomogeneous-Poisson hierarchical likelihood (with Monte-Carlo \(P_{\mathrm{det}}\) injections) governs GRB luminosity functions, IceCube neutrino source-count distributions, and optical transient rates!
+</div>
+</div>
+<div>
+<div class="svgfig" data-figure="gwtc-population"></div>
+<p class="fig-cite">Primary BH mass distribution \(d\mathcal{R}/dm_1\): raw detected counts (selection-biased) vs. selection-corrected Power-Law + Peak spectrum showing the \(\sim 10\,M_\odot\) and \(\sim 35\,M_\odot\) overdensities (modeled after Abbott et al., <i>PRX</i> 13, 011048, 2023, <a href="https://arxiv.org/abs/2111.03634" target="_blank" rel="noopener">arXiv:2111.03634</a>; LVK GWTC-4.0 Pop. 2025).</p>
+</div>
+</div>
+</section>

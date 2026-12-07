@@ -1,0 +1,51 @@
+<section class="slide tslide wide" id="gw-table" data-title="III. Signal Classes & Information Matrix">
+<div class="act-kicker">III · Types of GW Observations &amp; What They Tell Us</div>
+<h2>What each observation provides — and how we analyze it</h2>
+<table class="kernels large">
+<tr>
+  <th>Source class</th>
+  <th>Duration &amp; band</th>
+  <th>Waveform model</th>
+  <th>Primary analysis method</th>
+  <th>Astrophysics &amp; fundamental physics extracted</th>
+</tr>
+<tr class="ours">
+  <td><b>Compact Binary Coalescences</b><br>(BBH, BNS, NSBH)</td>
+  <td>0.1 s – minutes (LVK)<br>hours (ET/CE); 10–10³ Hz</td>
+  <td><b>High precision</b><br>(PN + EOB + NR hybrids)</td>
+  <td>Matched filtering + \(\chi^2\) veto;<br>MCMC, Nested Sampling, SBI</td>
+  <td>Masses, spins, \(d_L\), sky map, NS tidal deformability \(\tilde{\Lambda}\) (EoS), merger rates, \(H_0\), strong-field tests of GR</td>
+</tr>
+<tr>
+  <td><b>Unmodeled Bursts</b><br>(CCSN, flares, cosmic strings)</td>
+  <td>ms – seconds<br>10–2000 Hz</td>
+  <td><b>Weak / stochastic</b><br>(3D MHD turbulence)</td>
+  <td>Coherent wavelets (<code>cWB</code>),<br>RJMCMC sine-Gaussians (<code>BayesWave</code>)</td>
+  <td>Core-collapse explosion mechanism, proto-NS oscillation modes; joint time-window triggers with MeV/TeV neutrinos</td>
+</tr>
+<tr>
+  <td><b>Continuous Waves</b><br>(Isolated/accreting NS)</td>
+  <td>Months – years<br>20–2000 Hz</td>
+  <td><b>Exact phase</b>, huge parameter space</td>
+  <td>\(\mathcal{F}\)-statistic, Hough / semi-coherent hierarchical stacks</td>
+  <td>NS ellipticity \(\epsilon \lesssim 10^{-6}\), crust breaking strain, \(r\)-modes, ultralight boson clouds around BHs</td>
+</tr>
+<tr>
+  <td><b>Stochastic Background</b><br>(PTAs, LVK, LISA)</td>
+  <td>Years (persistent)<br>nHz (PTA), mHz, Hz</td>
+  <td><b>Statistical</b> (\(S_h(f)\), \(\Omega_{\mathrm{GW}}(f)\))</td>
+  <td>Cross-correlation (Hellings–Downs, \(\gamma_{12}(f)\)); GP red-noise; SBI (<code>saqqara</code>)</td>
+  <td>SMBHB population, unresolved stellar binaries, phase transitions, cosmic strings, primordial inflation</td>
+</tr>
+<tr class="highlight">
+  <td><b>Multi-Messenger Joint</b><br>(GW + \(\gamma\)/X/Opt/Radio/\(\nu\))</td>
+  <td>Seconds (alert) to months (afterglow)</td>
+  <td><b>Joint forward models</b> (GW + jet + kilonova)</td>
+  <td>Low-latency <code>BAYESTAR</code> / <code>DINGO-BNS</code>; joint hierarchical Bayes</td>
+  <td>Breaks \(d_L\text{–}\iota\) degeneracy \(\to\) bright-siren \(H_0\), \(r\)-process yields, relativistic jet structure, \(|c_{\mathrm{GW}}/c - 1| &lt; 10^{-15}\)</td>
+</tr>
+</table>
+<div class="callout step">
+<b>The governing axis of GW data analysis:</b> Strong waveform knowledge enables <em>phase-coherent matched filtering</em> (maximal sensitivity &amp; precision inference); uncertain waveforms force <em>model-agnostic time-frequency or cross-correlation</em> methods (broader discovery space, lower sensitivity).
+</div>
+</section>

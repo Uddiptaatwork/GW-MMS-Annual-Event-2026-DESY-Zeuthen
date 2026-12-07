@@ -1,0 +1,22 @@
+<section class="slide tslide wide" id="pipeline-walkthrough" data-title="II. End-to-End Interferometer Pipeline">
+<div class="act-kicker">II · From Interferometer Photons to Scientific Conclusions</div>
+<h2>Walkthrough: photodiode current to astrophysics</h2>
+<div class="svgfig wide" data-figure="gw-pipeline"></div>
+<p class="fig-cite">End-to-end LVK transient data-analysis workflow (cf. Abbott et al., <i>CQG</i> 37, 055002, 2020, <a href="https://arxiv.org/abs/1908.11170" target="_blank" rel="noopener">arXiv:1908.11170</a>; Cornish IHP Lectures).</p>
+<div class="two-col step">
+<div>
+<ul>
+<li><b>1. Calibration:</b> Convert dark-port photodiode current + differential arm (DARM) control loop into dimensionless strain \(h(t)\) via photon calibrators (PCal). Leaves residual amplitude/phase uncertainty \(\delta A(f), \delta\phi(f)\) (~2–5%, ~2–4°) marginalized as splines during PE.<span class="fn">Sun et al. (2020, <i>CQG</i> 37, 225008). Ignoring calibration error biases distance \(d_L\) and sky position at high SNR — exactly analogous to effective-area/energy-scale systematics in IceCube, Fermi-LAT, and CTAO.</span></li>
+<li><b>2. DetChar &amp; Data Quality:</b> Thousands of auxiliary witness channels (seismometers, magnetometers, microphones) veto environmental disturbances; transient glitches are gated, inpainted, or modeled (<code>BayesWave</code>, <code>Gravity Spy</code>).</li>
+<li><b>3. PSD &amp; Whitening:</b> Estimate noise power spectral density \(S_n(f)\) (Welch median-average or on-source <code>BayesLine</code>), then whiten data to flatten the noise floor.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>4. Low-Latency Search &amp; Alerts (seconds):</b> Real-time pipelines (<code>PyCBC Live</code>, <code>GstLAL</code>, <code>MBTA</code>, <code>SPIIR</code>, <code>cWB</code>) emit candidate triggers \(\to\) rapid sky localization (<code>BAYESTAR</code>, Singer &amp; Price 2016) \(\to\) GCN / IGWN alerts for EM &amp; \(\nu\) follow-up.</li>
+<li><b>5. Offline Parameter Estimation (mins–days):</b> Coherent multi-detector Bayesian inference over 15–17+ parameters + model selection (\(Z_1/Z_2\)) across multiple waveform families (<code>IMRPhenomXPHM</code>, <code>SEOBNRv5PHM</code>, <code>NRSur7dq4</code>).</li>
+<li><b>6. Population, Cosmology &amp; GR Tests:</b> Hierarchical Bayesian synthesis of \(N\) noisy, selection-biased posteriors into mass/spin distributions, \(H_0\), nuclear EoS, and tests of GR.</li>
+</ul>
+</div>
+</div>
+</section>

@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=2.0cm,bottom=2.0cm,left=1.9cm,right=1.9cm,headheight=24pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newtxmath}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont[Scale=0.86]{Menlo}
+
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% Palette matching gw_data_analysis_desy.html (pure white ground)
+\definecolor{ink}{HTML}{13242E}
+\definecolor{mute}{HTML}{52626B}
+\definecolor{rulecol}{HTML}{D5DEE6}
+\definecolor{sea}{HTML}{EDF6FA}
+\definecolor{mag}{HTML}{D6127E}
+\definecolor{magbg}{HTML}{FDF2F8}
+\definecolor{brown}{HTML}{A8551B}
+\definecolor{brownbg}{HTML}{FBF5EF}
+\definecolor{blueacc}{HTML}{1F6FB2}
+\definecolor{bluebg}{HTML}{F0F6FC}
+\definecolor{greenacc}{HTML}{2C7A4B}
+\definecolor{greenbg}{HTML}{F0F9F4}
+\definecolor{redacc}{HTML}{C61A24}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blueacc,
+  urlcolor=mag,
+  pdftitle={Gravitational-Wave Data Analysis — Detailed Play-by-Play Lecture Walkthrough},
+  pdfauthor={Uddipta Bhardwaj},
+  pdfsubject={DESY Multimessenger School (MMS) Annual Event 2026}
+}
+
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.35em, itemsep=3pt, topsep=3pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=3pt, topsep=3pt, parsep=0pt}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{mute}\textit{GW Data Analysis · Speaker Walkthrough}}
+\fancyhead[R]{\footnotesize\color{mute}\textit{DESY MMS 2026 · \leftmark}}
+\fancyfoot[C]{\footnotesize\color{mute}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height \headrulewidth\hfill}}
+
+% Part / Section styling
+\titleformat{\section}{\Large\bfseries\color{ink}}{}{0pt}{}[\vspace{2pt}{\color{mag}\titlerule[1.4pt]}]
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+% Inline badges & macros
+\newcommand{\anchor}[1]{\texttt{\small\color{mute}\##1}}
+\newcommand{\wanchor}[1]{\texttt{\small\color{white}\##1}}
+\newcommand{\code}[1]{\texttt{\small\color{ink}#1}}
+\newcommand{\click}[1]{%
+  \tcbox[on line, arc=2pt, colback=mag, colframe=mag, colupper=white,
+         boxrule=0pt, left=4pt, right=4pt, top=1pt, bottom=1pt,
+         fontupper=\bfseries\scriptsize]{CLICK #1}\hspace{4pt}%
+}
+\newcommand{\openbeat}{%
+  \tcbox[on line, arc=2pt, colback=ink, colframe=ink, colupper=white,
+         boxrule=0pt, left=4pt, right=4pt, top=1pt, bottom=1pt,
+         fontupper=\bfseries\scriptsize]{ON SCREEN (0 CLICKS)}\hspace{4pt}%
+}
+\newcommand{\gesture}[1]{\textbf{\color{brown}[Point/Gesture: #1]}}
+\newcommand{\askroom}[1]{\textbf{\color{mag}[Ask the room: ``#1'']}}
+
+% Slide Header Banner
+\newcommand{\slidehead}[5]{%
+  % #1 = Slide Number, #2 = Title, #3 = anchor, #4 = time & cumul, #5 = clicks
+  \needspace{6.5\baselineskip}%
+  \phantomsection%
+  \addcontentsline{toc}{subsection}{Slide #1: #2}%
+  \begin{tcolorbox}[
+    enhanced, sharp corners=all, rounded corners=northeast, rounded corners=northwest,
+    colback=sea, colframe=ink, boxrule=0pt, leftrule=4pt, bottomrule=0.8pt,
+    top=5pt, bottom=5pt, left=9pt, right=9pt, before skip=12pt, after skip=4pt
+  ]
+    \textbf{\large\color{mag}Slide #1}\hspace{6pt}\textbf{\large\color{ink}#2}\hfill
+    \anchor{#3}\\[-1pt]
+    \footnotesize\color{mute}\textbf{Time:} #4 \quad$\cdot$\quad \textbf{Step clicks:} #5
+  \end{tcolorbox}%
+}
+
+% Core Message Box
+\newtcolorbox{takeaway}{
+  enhanced, breakable, colback=magbg, colframe=mag,
+  boxrule=0pt, leftrule=3pt, top=4pt, bottom=4pt, left=8pt, right=8pt,
+  before skip=3pt, after skip=5pt, fontupper=\small
+}
+
+% Live Demo Playbook Box
+\newtcolorbox{demo}[1]{
+  enhanced, breakable, colback=greenbg, colframe=greenacc,
+  boxrule=0.6pt, leftrule=3.5pt, arc=3pt,
+  title={\textbf{\small LIVE DEMO PLAYBOOK — #1}},
+  coltitle=white, colbacktitle=greenacc,
+  top=5pt, bottom=5pt, left=8pt, right=8pt, before skip=5pt, after skip=5pt,
+  fontupper=\small
+}
+
+% Multi-Messenger Bridge Box
+\newtcolorbox{mmbridge}{
+  enhanced, breakable, colback=bluebg, colframe=blueacc,
+  boxrule=0pt, leftrule=3pt, top=4pt, bottom=4pt, left=8pt, right=8pt,
+  before skip=4pt, after skip=4pt, fontupper=\small
+}
+
+% Historical / Pitfall Coaching Box
+\newtcolorbox{coach}[1]{
+  enhanced, breakable, colback=brownbg, colframe=brown,
+  boxrule=0pt, leftrule=3pt, top=4pt, bottom=4pt, left=8pt, right=8pt,
+  before skip=4pt, after skip=4pt, fontupper=\small,
+  title={\textbf{\footnotesize\color{brown}#1}}, attach title to upper={\quad}
+}
+
+% Transition line
+\newcommand{\transition}[1]{%
+  \vspace{2pt}\noindent\textbf{\small\color{mag}Transition $\to$}\hspace{4pt}\textit{\small ``#1''}\vspace{4pt}%
+}
+
+\usepackage{needspace}
+
+\begin{document}
+
+% ==================== TITLE BLOCK ====================
+\begin{tcolorbox}[
+  enhanced, colback=white, colframe=ink, boxrule=0.6pt, toprule=4pt,
+  borderline north={4pt}{0pt}{mag}, arc=2pt, top=14pt, bottom=14pt, left=16pt, right=16pt
+]
+  {\footnotesize\bfseries\color{brown}\MakeUppercase{DESY Multimessenger School (MMS) 2026 $\cdot$ DESY Zeuthen (Room 1C003) $\cdot$ 7 December 2026}}\\[6pt]
+  {\Huge\bfseries\color{ink}Gravitational-Wave Data Analysis}\\[4pt]
+  {\Large\color{mute}Detailed Play-by-Play Lecture Walkthrough \& Live Demo Playbook}\\[10pt]
+  \small
+  \textbf{Companion Deck:} \code{gw\_data\_analysis\_desy.html} (32 slides, 100\% offline, pure white background, Times New Roman, 4 interactive labs, 16 custom SVGs, 6 publication figures)\\
+  \textbf{Program Slot:} \textit{GW Data Analysis Overview I} (Slides 1--11) \& \textit{Overview II} (Slides 12--30), immediately following Dr.~Raphael Porto's \textit{GW Theory Overview I \& II} and preparing for \textit{Hands-on Sessions I \& II}.\\
+  \textbf{Audience:} PhD students in gravitational waves and multi-messenger astrophysics (IceCube, CTAO, Fermi/\code{Gammapy}, Rubin/ZTF, LISA/LVK).
+\end{tcolorbox}
+
+% ==================== MASTER PACING & STAGECRAFT ====================
+\section*{0. How to Use This Booklet, Master Pacing \& Stagecraft}
+\markboth{Front Matter \& Pacing}{Front Matter \& Pacing}
+
+This booklet is synchronized \textbf{1-to-1 with every click-to-reveal step} in \code{gw\_data\_analysis\_desy.html}. For every slide you get: (1)~what is visible before your first click, (2)~exact \click{k} beats telling you what just appeared and what to say, (3)~exact \textbf{Live Demo Playbooks} with the verified numbers that will appear on your projector, (4)~multi-messenger links for DESY colleagues, and (5)~an exact spoken transition into the next slide.
+
+\begin{tcolorbox}[enhanced, colback=sea, colframe=blueacc, boxrule=0.5pt, arc=2pt, top=6pt, bottom=6pt, left=10pt, right=10pt]
+\textbf{\color{ink}Pre-Talk Browser Check (2 minutes before stepping up):}
+\begin{itemize}
+  \item Open \code{gw\_data\_analysis\_desy.html} locally in Chrome, Firefox, or Safari (100\% offline; no internet required). Confirm it loads on a \textbf{pure white background} with crisp Times New Roman math.
+  \item \textbf{Controls:} Press \code{Space}, \code{$\to$}, or \code{PageDown} to reveal the next \click{k} or advance a slide; \code{$\leftarrow$} / \code{PageUp} steps back. Click any empty white space on text slides to reveal the next step.
+  \item Leave \textbf{Show all steps} and \textbf{Page view} \emph{unchecked} while presenting so equations and lab ``Things to look out for'' answers reveal dynamically.
+  \item On the 4 interactive lab slides (10, 18, 25, 28), you can click \code{$\blacktriangle$ hide equations} or \code{$\blacktriangle$ hide controls} beneath the blue control strip if the projector resolution is compact (e.g.~1280$\times$720).
+  \item Jump instantly to any slide via the top dropdown menu or URL hash (e.g.~\anchor{sbi-bayes-theorem}, \anchor{appendix-whittle}).
+\end{itemize}
+\end{tcolorbox}
+
+\vspace{4pt}
+{\small
+\begin{longtable}{@{}p{2.2cm}p{5.3cm}p{1.9cm}p{1.7cm}p{4.1cm}@{}}
+\toprule
+\textbf{Session / Act} & \textbf{Slides Included} & \textbf{Block Time} & \textbf{Cumul.} & \textbf{If Running Short ($\Delta t$)} \\
+\midrule
+\endhead
+\multicolumn{5}{@{}l}{\textbf{\color{mag}OVERVIEW I — Signals, Noise \& Detection (Target: 52--55 min)}} \\
+\midrule
+Act I: Advent & S01 Title $\to$ S02 Data Problem $\to$ S03 History Arc & 9 min & 0:09 & Trim S03 to 2.5 min \\
+Act II: Pipeline & S04 6-Stage Pipeline $\to$ S05 Noise Anatomy & 8 min & 0:17 & Keep S05 full (crucial!) \\
+Act III: GW Zoo & S06 6-Regime Zoo $\to$ S07 Signal Matrix & 6 min & 0:23 & Spend 1 min on S07 table \\
+Act IV: Detection & S08 Inner Product $\to$ S09 Matched Filter $\to$ \textbf{S10 Lab 1} $\to$ S11 Unmodeled & 22 min & 0:45 & Never cut Lab 1! Trim S11 \\
+\textit{Buffer / Q\&A} & Questions before coffee break & 7--10 min & 0:55 & --- \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{\color{mag}OVERVIEW II — The Inverse Problem: Classical Inference $\to$ SBI (Target: 70--75 min)}} \\
+\midrule
+Act V: Inverse & S12 Forward/Inverse $\to$ S13 Whittle $\mathcal{L}$ $\to$ S14 15D Degeneracies & 12 min & 0:12 & Keep S13--14 sharp \\
+Act VI: Classical & S15 Fisher $\to$ S16 MCMC $\to$ S17 Nested $\to$ \textbf{S18 Lab 2} $\to$ S19 Accel. $\to$ S20 Hier. & 24 min & 0:36 & Trim S19 to 2 min if tight \\
+Act VII: SBI & S21 Two Walls $\to$ S22 History $\to$ \textbf{S23 Bayes' Theorem} $\to$ S24 Trinity $\to$ \textbf{S25 Lab 3a} & 23 min & 0:59 & Never cut S23 or Lab 3a! \\
+Act VII: GW+SBC & S26 GW SBI $\to$ S27 Validation/SBC $\to$ \textbf{S28 Lab 3b} $\to$ S29 Synthesis $\to$ S30 Resources & 18 min & 1:17 & Keep S28 Glitch finale! \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{\color{mute}APPENDICES — On-Demand Mathematical Reference (Q\&A / Hands-on Prep)}} \\
+\midrule
+Appendices & S31 Appendix A (Toeplitz $\to$ Whittle) $\cdot$ S32 Appendix B (\code{DINGO-IS} Math) & On demand & --- & Jump via \anchor{appendix-whittle} \\
+\bottomrule
+\end{longtable}
+}
+
+\tableofcontents
+\newpage
+
+\input{part1_overview1}
+\newpage
+\input{part2_overview2_classical}
+\newpage
+\input{part3_overview2_sbi}
+\newpage
+\input{part4_appendices_qa}
+
+\end{document}

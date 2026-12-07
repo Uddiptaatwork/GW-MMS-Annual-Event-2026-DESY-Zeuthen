@@ -1,0 +1,18 @@
+<section class="slide tslide" id="appendix-whittle" data-title="Appendix A: Time Covariance → Whittle Likelihood">
+<div class="act-kicker">Appendix A · Mathematical Reference</div>
+<h2>From time-domain covariance to the Whittle likelihood</h2>
+<p>Suppose a discrete time series \(\mathbf{n} \in \mathbb{R}^N\) (duration \(T = N\Delta t\)) is a zero-mean stationary Gaussian process with Toeplitz covariance \(C_{ab} = \mathbb{E}[n(t_a)n(t_b)] = c(|a-b|)\).</p>
+<ul>
+<li>The exact time-domain log-likelihood requires inverting an \(N \times N\) matrix (\(O(N^3)\) cost!):
+\[ \ln p(\mathbf{d} \mid \boldsymbol{\theta}) = -\frac{1}{2}\,(\mathbf{d} - \mathbf{h})^\top C^{-1} (\mathbf{d} - \mathbf{h}) - \frac{1}{2}\ln\big((2\pi)^N |C|\big) \]</li>
+<li class="step"><b>Periodic (circulant) approximation (Whittle 1953):</b> For \(T \gg \tau_{\mathrm{corr}}\) (after applying a Tukey window to prevent spectral leakage), \(C\) is approximately circulant and is diagonalized by the unitary discrete Fourier matrix \(U\):
+\[ (U C U^\dagger)_{jk} \;\approx\; \frac{T}{2}\,S_n(f_j)\,\delta_{jk} \]</li>
+<li class="step">Because \(n(t)\) is real, \(\tilde{n}(-f_j) = \tilde{n}^*(f_j)\), so positive frequencies \(j = 1,\dots,N/2 - 1\) carry all independent degrees of freedom, with \(\operatorname{Re}\tilde{n}_j, \operatorname{Im}\tilde{n}_j \stackrel{\mathrm{iid}}{\sim} \mathcal{N}\!\big(0, \tfrac{T}{4}S_n(f_j)\big)\).</li>
+<li class="step">Substituting into the Gaussian density reduces \(O(N^3)\) matrix inversion to an \(O(N)\) sum:
+<div class="result">
+\[ \ln p(\tilde{\mathbf{d}} \mid \boldsymbol{\theta}) = -\frac{1}{2}\sum_{j} \frac{4\,\Delta f\,\big|\tilde{d}(f_j) - \tilde{h}(f_j;\boldsymbol{\theta})\big|^2}{S_n(f_j)} - \sum_{j}\ln\!\left(\frac{\pi}{2\Delta f}\,S_n(f_j)\right) \]
+</div>
+Taking \(\Delta f \to df\) yields the continuous noise-weighted inner product \(\langle d - h \mid d - h \rangle\).</li>
+</ul>
+<p class="aside"><b>Caveat:</b> Strong non-stationarity, sudden data gaps (e.g., LISA telemetry dropouts), or ultra-sharp spectral lines introduce off-diagonal frequency couplings — which time-domain likelihoods, WDM wavelet transforms (Cornish 2020), or implicit-likelihood SBI handle cleanly.</p>
+</section>

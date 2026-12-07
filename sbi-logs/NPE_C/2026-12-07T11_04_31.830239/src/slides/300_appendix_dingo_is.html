@@ -1,0 +1,17 @@
+<section class="slide tslide" id="appendix-dingo-is" data-title="Appendix B: Neural Importance Sampling (DINGO-IS)">
+<div class="act-kicker">Appendix B · Mathematical Reference</div>
+<h2>Exact posteriors &amp; evidence from neural proposals (<code>DINGO-IS</code>)</h2>
+<p>Suppose a trained Neural Posterior Estimator gives a fast, tractable proposal \(q_\phi(\boldsymbol{\theta}\mid\mathbf{d})\) that is <em>close</em> to the true posterior \(p(\boldsymbol{\theta}\mid\mathbf{d}) = \mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta})\pi(\boldsymbol{\theta}) / Z\), and we have an explicit likelihood \(\mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta})\) available.</p>
+<ul>
+<li>Draw \(N\) independent samples \(\boldsymbol{\theta}_1, \dots, \boldsymbol{\theta}_N \sim q_\phi(\boldsymbol{\theta}\mid\mathbf{d})\) in parallel (milliseconds on GPU) and assign each sample an exact <b>importance weight</b> (Dax et al. 2023, <i>PRL</i> 130, 171403, <a href="https://arxiv.org/abs/2210.05686" target="_blank" rel="noopener">arXiv:2210.05686</a>):
+<div class="result">
+\[ w_i \;=\; \frac{\mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta}_i)\,\pi(\boldsymbol{\theta}_i)}{q_\phi(\boldsymbol{\theta}_i \mid \mathbf{d})} \]
+</div></li>
+<li class="step"><b>Unbiased Bayesian evidence for free!</b> Taking the expectation under \(q_\phi\) directly yields the exact evidence \(Z\):
+\[ \mathbb{E}_{q_\phi}[w] \;=\; \int \frac{\mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta})\,\pi(\boldsymbol{\theta})}{q_\phi(\boldsymbol{\theta}\mid\mathbf{d})}\,q_\phi(\boldsymbol{\theta}\mid\mathbf{d})\,d\boldsymbol{\theta} \;=\; Z \quad \Longrightarrow \quad \hat{Z} \;=\; \frac{1}{N}\sum_{i=1}^{N} w_i \]</li>
+<li class="step"><b>Built-in failure detector:</b> Kish's effective sample size \(N_{\mathrm{eff}}\) and sample efficiency \(\epsilon_{\mathrm{eff}}\):
+\[ N_{\mathrm{eff}} \;=\; \frac{\left(\sum_{i=1}^N w_i\right)^2}{\sum_{i=1}^N w_i^2}, \qquad \epsilon_{\mathrm{eff}} \;=\; \frac{N_{\mathrm{eff}}}{N} \in (0, 1] \]
+If \(q_\phi = p\) exactly, all \(w_i = Z\) and \(\epsilon_{\mathrm{eff}} = 100\%\). If the event is out-of-distribution (glitch, exotic merger), a few weights dominate and \(\epsilon_{\mathrm{eff}} \to 0\), warning the analyst immediately!</li>
+<li class="step"><b>Bonus:</b> Because \(N\) likelihood calls are embarrassingly parallel, even \(10^5\) <code>DINGO-IS</code> weights evaluate in seconds — achieving nested-sampling accuracy at neural speed!</li>
+</ul>
+</section>

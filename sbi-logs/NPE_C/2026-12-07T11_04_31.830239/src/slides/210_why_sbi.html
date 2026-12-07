@@ -1,0 +1,31 @@
+<section class="slide tslide wide" id="why-sbi" data-title="VII. Why Classical Likelihoods Hit a Wall">
+<div class="act-kicker">VII · The Paradigm Shift: Simulation-Based Inference (SBI)</div>
+<h2>Two walls pushing GW &amp; multi-messenger physics to SBI</h2>
+<div class="two-col asymm">
+<div>
+<ul>
+<li><b>Wall 1 — The Amortization &amp; Latency Wall:</b>
+  <ul>
+  <li>Classical MCMC/NS starts from scratch on every event (\(10^6\text{–}10^8\) likelihood calls).</li>
+  <li><b>Multi-messenger alerts:</b> BNS mergers need full 15D+ posteriors (distance, inclination, \(\tilde{\Lambda}\), sky map) in <b>seconds</b> — even <em>pre-merger</em> — before kilonovae fade.</li>
+  <li><b>3G (ET / CE) &amp; LISA:</b> \(\sim 10^5\) CBCs/year, hour-long signals, and thousands of overlapping sources simultaneously!</li>
+  </ul>
+</li>
+<li class="step"><b>Wall 2 — The Intractable / Misspecified Likelihood Wall:</b>
+  <ul>
+  <li>Real detectors suffer <b>non-Gaussian glitches</b>, <b>drifting PSDs</b>, data gaps, and overlapping transients. An analytic Whittle likelihood becomes <b>misspecified and biased</b>.</li>
+  <li>Complex forward simulators (kilonova radiative transfer, 3D CCSN MHD, IceCube Monte Carlo, cosmic-ray propagation) integrate over millions of latent variables \(z\):
+  \[ p(\mathbf{x} \mid \boldsymbol{\theta}) = \int p(\mathbf{x}, \mathbf{z} \mid \boldsymbol{\theta})\,d\mathbf{z} \qquad \text{(intractable!)} \]</li>
+  </ul>
+</li>
+<li class="step"><b>Key realization:</b> We can almost always <em>simulate forward</em> \(\mathbf{x} \sim p(\mathbf{x}\mid\boldsymbol{\theta})\), even when we cannot evaluate \(p(\mathbf{x}\mid\boldsymbol{\theta})\) backward.</li>
+</ul>
+</div>
+<div>
+<figure class="paper-fig tall">
+  <img src="figures/fig_saqqara_corner.png" alt="saqqara TMNRE vs MCMC on LISA stochastic GW background with transients">
+  <figcaption><b>When an explicit likelihood breaks:</b> LISA SGWB + noise inference with unmodeled transient excess power (top right). Standard Gaussian-likelihood <b>MCMC (dashed orange) is biased by \(&gt;5\sigma\)</b> off ground truth; implicit-likelihood SBI (<b><code>saqqara</code> TMNRE</b>, shaded orange) trained on simulated transients remains <b>unbiased</b>. <span class="cite">Figure from Alvey, Bhardwaj, Domcke, Pieroni &amp; Weniger (2024), PRD 109, 083008 (<a href="https://arxiv.org/abs/2309.07954" target="_blank" rel="noopener">arXiv:2309.07954</a>).</span></figcaption>
+</figure>
+</div>
+</div>
+</section>

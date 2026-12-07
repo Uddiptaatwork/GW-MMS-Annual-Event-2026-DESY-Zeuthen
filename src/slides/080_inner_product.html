@@ -1,0 +1,20 @@
+<section class="slide tslide" id="inner-product" data-title="IV. Stationary Noise & Inner Product">
+<div class="act-kicker">IV · Standard Detection &amp; Signal-Processing Techniques</div>
+<h2>Why Fourier space is the natural arena</h2>
+<p>Approximate detector noise over a short segment \(T\) as zero-mean, stationary, and Gaussian: \(\operatorname{Cov}[n(t), n(t')] = C(|t - t'|)\). In the time domain, \(C\) is a dense \(N \times N\) Toeplitz matrix.</p>
+<div class="step">
+<p>By the <b>Wiener–Khinchin theorem</b>, the Fourier transform diagonalizes stationary noise covariance:<span class="fn">Continuous convention: \(\tilde{n}(f) = \int_{-\infty}^{\infty} n(t)\,e^{-2\pi i f t}\,dt\). The <b>one-sided</b> Power Spectral Density \(S_n(f)\) is defined for \(f \ge 0\) so that total variance is \(\operatorname{Var}[n(t)] = \int_0^\infty S_n(f)\,df\), explaining the factor of \(\tfrac{1}{2}\) in \(\langle \tilde{n}(f)\tilde{n}^*(f')\rangle\) and the factor of \(4\) in the real inner product \(\langle a \mid b\rangle\). See <a href="#appendix-whittle">Appendix A</a>.</span></p>
+\[ \big\langle \tilde{n}(f)\,\tilde{n}^*(f') \big\rangle \;=\; \tfrac{1}{2}\,S_n(|f|)\,\delta(f - f') \]
+</div>
+<div class="step">
+<p>This induces the <b>noise-weighted inner product</b> — the workhorse metric of all GW data analysis (Finn 1992; Cutler &amp; Flanagan 1994):</p>
+<div class="result">
+\[ \langle a \mid b \rangle \;\equiv\; 4\,\operatorname{Re}\int_{f_{\min}}^{f_{\max}} \frac{\tilde{a}(f)\,\tilde{b}^*(f)}{S_n(f)}\,df \;=\; 4\,\operatorname{Re}\int_{f_{\min}}^{f_{\max}} \underbrace{\frac{\tilde{a}(f)}{\sqrt{S_n(f)}}}_{\tilde{a}_w(f)}\,\underbrace{\frac{\tilde{b}^*(f)}{\sqrt{S_n(f)}}}_{\tilde{b}_w^*(f)}\,df \]
+</div>
+</div>
+<ul>
+<li class="step"><b>Geometric intuition:</b> Dividing by \(\sqrt{S_n(f)}\) <b>whitens</b> the data — noisy bands (seismic wall, 60 Hz mains, violin modes) are automatically down-weighted, and clean mid-band frequencies dominate.</li>
+<li class="step">In whitened space, colored-noise optimal filtering is simply an ordinary <b>Euclidean dot product</b>!</li>
+<li class="step"><b>Optimal SNR</b> of a known waveform \(h\) in stationary Gaussian noise: \(\rho_{\mathrm{opt}} = \sqrt{\langle h \mid h \rangle}\).</li>
+</ul>
+</section>

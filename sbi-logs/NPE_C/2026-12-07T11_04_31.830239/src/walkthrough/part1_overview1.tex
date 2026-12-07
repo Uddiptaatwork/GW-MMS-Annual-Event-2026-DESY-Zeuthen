@@ -1,0 +1,234 @@
+% ==================== OVERVIEW I: SLIDES 1-11 ====================
+\section{Overview I: Signals, Noise \& Detection (Slides 1--11)}
+\markboth{Overview I (Slides 1--11)}{Overview I (Slides 1--11)}
+
+% ---------- SLIDE 1 ----------
+\slidehead{1}{Gravitational-Wave Data Analysis}{title}{1.5 min $\cdot$ Cumul.~0:01.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Hand off smoothly from Raphael Porto's GW theory lectures, establish our data-driven narrative, and immediately pull in the non-GW multi-messenger PhD students in the room.
+\end{takeaway}
+
+\openbeat The title, subtitle, and DESY MMS Annual Event 2026 header are visible.
+
+\textbf{What to say:} ``Welcome back after Raphael's theory lectures. You now know how General Relativity generates $h_+(t)$ and $h_\times(t)$ from coalescing binaries. We are not going to repeat a single line of GR perturbation theory in these two sessions. Instead, we pick up at the exact millisecond that gravitational wave hits a real, noisy, imperfect detector — and ask: \emph{how do we extract discovery and fundamental physics from raw data?}''
+
+\begin{itemize}
+  \item \click{1} \textit{Overview I roadmap appears.} ``In this first block, we'll walk from raw photodiode currents through detector noise, the twelve-decade GW observational zoo, Fourier inner products, matched filtering, a live glitch-veto lab, and unmodeled searches.''
+  \item \click{2} \textit{Overview II (Classical Inference) appears.} ``In the second block, we shift to what I believe is the heart of modern physics data analysis: \emph{solving the inverse problem via Bayes' theorem} — tracing the history from Fisher matrices to MCMC, Nested Sampling, likelihood accelerators, and hierarchical populations.''
+  \item \click{3} \textit{Overview II (SBI) appears.} ``And we will finish at the modern frontier: \emph{Simulation-Based Inference} — showing you live in the browser how NPE, NLE, and NRE learn the pieces of Bayes' theorem directly from simulations, and how to validate them rigorously.''
+\end{itemize}
+
+\begin{mmbridge}
+\textbf{Hook for the whole DESY room:} ``If you work on IceCube, CTAO, Fermi/\code{Gammapy}, or Rubin/ZTF — stay tuned. Every statistical bottleneck we hit in GWs has a direct twin in your experiment, and I've flagged those parallels in blue boxes throughout.''
+\end{mmbridge}
+\transition{Let's start with the basic equation that defines our entire job as data analysts.}
+
+% ---------- SLIDE 2 ----------
+\slidehead{2}{I. Why GW Science Is a Data Problem}{data-challenge}{3.5 min $\cdot$ Cumul.~0:05}{4 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Deliver the scale shock: even a loud black-hole merger ($|h|\sim 10^{-21}$) is completely invisible in raw strain until you exploit colored noise whitening and phase coherence.
+\end{takeaway}
+
+\openbeat The observation equation $d(t) = F_+(\alpha,\delta,\psi)h_+(t;\boldsymbol{\theta}) + F_\times(\alpha,\delta,\psi)h_\times(t;\boldsymbol{\theta}) + n(t) \equiv h(t;\boldsymbol{\theta}) + n(t)$ sits cleanly at the top.
+
+\textbf{What to say:} ``Theorists compute $h_+$ and $h_\times$. The interferometer hands us $d(t)$: two polarizations projected onto the detector's antenna patterns $F_+, F_\times$ — which depend on sky position $(\alpha,\delta)$ and polarization angle $\psi$ — buried inside additive noise $n(t)$.''
+
+\begin{itemize}
+  \item \click{1} \textit{Dual-panel SVG (\code{strain-scale}) appears.} \click{2} \textit{Caption appears (hit twice cleanly).} \gesture{Point first to the messy top panel, then to the crisp chirp in the bottom panel.} ``Look at this schematic modeled on GW150914 at LIGO Hanford. In the raw strain time series on top, the RMS noise is $\sim 10^{-19}$ — more than a hundred times larger than the signal! Even the loudest binary black hole merger of O1 is completely invisible by eye until you whiten and bandpass the data, revealing the bottom trace.''
+  \item \click{3} \textit{Scale shock bullet appears.} ``Remember the physical scale: $|h| \sim 10^{-21}$ moves a $4\ \mathrm{km}$ mirror by $\Delta L \sim 10^{-18}\ \mathrm{m}$ — one-thousandth the diameter of a proton! That's why we cannot simply `look' at a light curve; we rely on \emph{coherent phase tracking} across tens to thousands of wave cycles, accumulating signal-to-noise as $\sqrt{N_{\mathrm{cyc}}}$.''
+  \item \click{4} \textit{Not just a physics problem bullet appears.} ``Gravitational-wave science arrived a century after Einstein not only because of quantum-limited lasers and mirror suspensions, but because three generations of physicists had to build a statistical engine capable of finding $10^{-21}$ needles in non-Gaussian haystacks without fooling themselves.''
+\end{itemize}
+
+\begin{mmbridge}
+\textbf{Contrast across messengers:} GWs give us continuous, phase-coherent time series ($10^5$ correlated bins); IceCube/Fermi/CTAO give sparse Poisson photon/neutrino counts; Rubin/ZTF give irregularly sampled light curves. Different forward models, \emph{identical} inverse-problem mathematics.
+\end{mmbridge}
+\transition{Those statistical tools didn't materialize overnight in 2015 — they were forged over sixty years of hard lessons.}
+
+% ---------- SLIDE 3 ----------
+\slidehead{3}{I. Six Decades of GW Data Analysis}{history-arc}{4 min $\cdot$ Cumul.~0:09}{5 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Frame GW data analysis as an evolving historical story where every modern method solved a concrete past failure mode.
+\end{takeaway}
+
+\openbeat The horizontal timeline SVG (\code{gw-timeline}, 1969 $\to$ 2025+) is visible at the top.
+
+\textbf{What to say:} ``Let's race across six decades of history, because every single algorithm we'll write down today exists for a specific historical reason.''
+
+\begin{itemize}
+  \item \click{1} \textit{1969 — Weber bars.} ``Joseph Weber built resonant aluminum cylinders at Maryland and Argonne and claimed coincident detections. Independent groups couldn't reproduce them. The lasting gift to GW data analysis was a culture of brutal skepticism: blind injection challenges, empirically measured False Alarm Rates, and strict control of the \emph{look-elsewhere effect}.''
+  \item \click{2} \textit{1974--1982 — Hulse--Taylor pulsar timing.} ``The first indirect proof of gravitational radiation came purely from precision statistical fitting of radio pulse arrival-time residuals — the direct ancestor of today's Pulsar Timing Arrays.''
+  \item \click{3} \textit{1991--2014 — The pre-detection pipeline forge.} ``Decades before first light, Sathyaprakash, Dhurandhar, and Owen invented geometric template banks; Bruce Allen invented the $\chi^2$ glitch veto; Christensen, Meyer, Veitch, and Cornish turned Bayesian MCMC and Nested Sampling into production code (\code{LALInference}, \code{BayesWave}).''
+  \item \click{4} \textit{2015--2017 — First light \& multi-messenger dawn.} ``A fun historical fact: GW150914 was actually flagged first in $\sim 3$ minutes by an \emph{unmodeled} burst pipeline (\code{cWB}) before matched-filter banks confirmed it! Two years later, GW170817 arrived with a loud glitch in LIGO-Livingston right on top of the BNS chirp — \code{BayesWave} subtracted the glitch, enabling the joint kilonova/GRB/GW revolution.''
+  \item \click{5} \textit{2019--2026+ — Catalog, PTA \& AI era.} ``We've gone from 3 events in O1 to \textbf{218 candidates in GWTC-4.0} (August 2025, \code{arXiv:2508.18082}), the 2023 Hellings--Downs PTA background evidence, and now sub-second neural SBI (\code{DINGO-BNS}, \code{peregrine}, \code{saqqara}) preparing for $10^5$ events/year in ET, CE, and LISA.''
+\end{itemize}
+\transition{Now let's trace what happens step by step inside a modern observatory, from laser photons hitting a photodiode to a published catalog paper.}
+
+% ---------- SLIDE 4 ----------
+\slidehead{4}{II. End-to-End Interferometer Pipeline}{pipeline-walkthrough}{4 min $\cdot$ Cumul.~0:13}{1 click}
+\begin{takeaway}
+\textbf{Core goal:} Give students the complete 6-stage systems diagram of an LVK detection so they see where every subsequent topic (noise, search, PE, populations) fits in the real workflow.
+\end{takeaway}
+
+\openbeat The 6-stage horizontal pipeline diagram SVG (\code{gw-pipeline}) is visible across the top.
+
+\textbf{What to say:} ``Before we dive into individual equations, anchor yourself to this 6-box map. Every paper you read from the LVK collaboration lives somewhere along these six stages.''
+
+\begin{itemize}
+  \item \click{1} \textit{Full 6-stage numbered walkthrough appears.} Walk quickly through the 6 stages, pointing left-to-right across the diagram:
+  \begin{enumerate}
+    \item \textbf{Calibration:} ``The interferometer does not hand us $h(t)$! It hands us dark-port photodiode current and feedback control signals inside the differential arm (DARM) loop. Photon calibrators (radiation-pressure lasers pushing the test masses) map electronics to dimensionless strain — leaving $\sim 2\text{--}5\%$ amplitude and $\sim 2\text{--}4^\circ$ phase uncertainties that we \emph{marginalize as splines} during inference!''
+    \item \textbf{DetChar \& PSD:} ``Before searching, Detector Characterization flags hardware dropouts, subtracts persistent lines/glitches (\code{BayesWave}, \code{Gravity Spy}), and estimates the power spectral density $S_n(f)$ via Welch medians or on-source \code{BayesLine}.''
+    \item \textbf{Low-latency Search ($\sim$seconds):} ``Four matched-filter pipelines (\code{PyCBC Live}, \code{GstLAL}, \code{MBTA}, \code{SPIIR}) plus unmodeled \code{cWB} scan live data. Crucially, significance (False Alarm Rate) is calibrated \emph{empirically} via \textbf{time slides} — shifting Hanford relative to Livingston by unphysical delays ($\Delta t \gg 10\ \mathrm{ms}$) to generate thousands of years of synthetic noise background!''
+    \item \textbf{Sky Alerts ($\sim$tens of seconds):} ``\code{BAYESTAR} turns matched-filter arrival times, phases, and amplitudes into a 3D sky/distance skymap broadcast over GCN/SCiMMA so optical, gamma, and neutrino observatories can follow up.''
+    \item \textbf{Deep Bayesian PE (minutes--days, or $\sim$1 s with \code{DINGO}):} ``Full 15D+ posterior sampling with precessing, higher-mode waveforms (\code{IMRPhenomXPHM}, \code{SEOBNRv5PHM}, \code{NRSur7dq4}).''
+    \item \textbf{Population \& Cosmology:} ``Hierarchical Bayes stacks all 218+ events \emph{corrected for selection bias} to infer BH formation channels, the nuclear EoS, and $H_0$.''
+  \end{enumerate}
+\end{itemize}
+\transition{Every single one of those six boxes is fighting one relentless enemy: the detector noise. Let's dissect what real interferometer noise looks like.}
+
+% ---------- SLIDE 5 ----------
+\slidehead{5}{II. Anatomy of Interferometer Noise}{detector-noise}{4 min $\cdot$ Cumul.~0:17}{4 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Disabuse students of the textbook ``white Gaussian noise'' myth: interferometer noise is colored across orders of magnitude, dotted with sharp lines, non-stationary, and hit by glitches roughly once per minute.
+\end{takeaway}
+
+\openbeat The dual-panel SVG (\code{noise-anatomy}) is visible: Left = aLIGO O4-like ASD $\sqrt{S_n(f)}$; Right = Q-scan time-frequency morphology (chirp vs.~blip glitch vs.~scattered light).
+
+\textbf{What to say:} \gesture{Trace the left ASD curve from 10 Hz up to 3 kHz.} ``Look at the left panel — this is the Amplitude Spectral Density $\sqrt{S_n(f)}$ of an Advanced LIGO interferometer.''
+
+\begin{itemize}
+  \item \click{1} \textit{Not white bullet appears.} ``Noise is wildly colored. Below $20\ \mathrm{Hz}$, ground motion drives a brutal \textbf{seismic wall} ($\propto f^{-4}$). Between 40 and $300\ \mathrm{Hz}$ sits the \textbf{thermal bucket} limited by mirror-coating Brownian motion — our sweet spot! Above $300\ \mathrm{Hz}$, photon counting statistics produce rising \textbf{quantum shot noise} (squeezed in O4!). And poking out like skyscrapers are narrow \textbf{spectral lines}: 60 Hz AC power + harmonics, 500 Hz suspension violin modes, and calibration lines.''
+  \item \click{2} \textit{Not stationary \& not Gaussian bullet appears.} \gesture{Move to the right Q-scan panel.} ``Worse still, $S_n(f)$ drifts over minutes as ocean microseisms or wind change, and loud non-Gaussian transients — \textbf{glitches} — strike roughly once per minute! Compare the smooth upward-sweeping \emph{chirp} against a broadband teardrop \emph{blip glitch} (which mimics a high-mass BBH!) and low-frequency \emph{scattered-light arches}.''
+  \item \click{3} \textit{History of noise modeling appears.} ``Notice the historical evolution: from 1967 off-source Welch median periodograms, to on-source trans-dimensional \code{BayesLine} + \code{BayesWave} (Cornish \& Littenberg 2015), to ML citizen-science glitch classification (\code{Gravity Spy}).''
+  \item \click{4} \textit{Multi-messenger parallel appears.}
+\end{itemize}
+
+\begin{mmbridge}
+\textbf{Every experiment has its own glitches:} Atmospheric muons and ice-scattering systematics in IceCube; cosmic-ray air-shower backgrounds in CTAO; satellite streaks and cosmic rays in Rubin/ZTF. Learning how to model non-ideal backgrounds is 80\% of real observational astrophysics.
+\end{mmbridge}
+\transition{That's the noise inside ground-based audio-band detectors. Now let's zoom out across twelve orders of magnitude in gravitational-wave frequency.}
+
+% ---------- SLIDE 6 ----------
+\slidehead{6}{III. The Gravitational-Wave Observational Zoo}{gw-zoo}{3.5 min $\cdot$ Cumul.~0:20.5}{1 click}
+\begin{takeaway}
+\textbf{Core goal:} Show visually that GW sources span twelve decades of frequency and vastly different levels of waveform predictability — forcing completely different data-analysis paradigms.
+\end{takeaway}
+
+\openbeat All 6 live-computed waveform/signal canvas panels are rendered in a 3$\times$2 gallery.
+
+\textbf{What to say:} ``Let's do a rapid tour of the six observational regimes of gravitational-wave astronomy — don't just look at the astrophysics, look at the \emph{signal morphology} on each canvas:''
+\begin{enumerate}
+  \item \textbf{Compact Binary Coalescences (10--$10^3$ Hz):} ``Clean deterministic chirps lasting 0.1 s to minutes. We know the GR phase to fractions of a radian $\implies$ coherent matched filtering and 15D+ Bayesian PE.''
+  \item \textbf{Unmodeled Bursts (10--$10^3$ Hz):} ``Core-collapse supernovae, magnetar flares, cosmic strings. Turbulent stochastic hydrodynamics mean \emph{no deterministic phase template} $\implies$ coherent time-frequency wavelets (\code{cWB}, \code{BayesWave}).''
+  \item \textbf{Continuous Waves (10--$10^3$ Hz):} ``Asymmetric spinning neutron stars emitting quasi-monochromatic waves for years, Doppler-modulated by Earth's orbit. Buried $100\times$ below instantaneous noise; computationally bounded, requiring semi-coherent searches (Einstein@Home).''
+  \item \textbf{Ground-Based Stochastic Background (SGWB):} ``Unresolved cosmological or astrophysical background that looks like extra noise in a single detector $\implies$ cross-correlate pairs of detectors.''
+  \item \textbf{Pulsar Timing Arrays ($10^{-9}\text{--}10^{-7}$ Hz):} ``Decades of timing residuals across $\sim 70$ millisecond pulsars searching for the quadrupolar \textbf{Hellings--Downs} angular correlation (announced by NANOGrav/EPTA/PPTA/CPTA in 2023!).''
+  \item \textbf{Space-Based mHz — LISA ($10^{-4}\text{--}10^{-1}$ Hz):} ``The ultimate data-analysis challenge: tens of thousands of overlapping Galactic white-dwarf binaries, massive BH mergers, and EMRIs \emph{all sitting on top of each other simultaneously} — requiring a global fit or SBI!''
+\end{enumerate}
+
+\begin{itemize}
+  \item \click{1} \textit{Bottom explanatory note appears.} Mention briefly that all six thumbnails are generated from live physical signal models in-browser so students can revisit them in Page View.
+\end{itemize}
+\transition{Let's compress all six regimes into one cheat-sheet matrix linking waveform knowledge, analysis method, and scientific output.}
+
+% ---------- SLIDE 7 ----------
+\slidehead{7}{III. Signal Classes \& Information Matrix}{gw-table}{2 min $\cdot$ Cumul.~0:22.5}{1 click}
+\begin{takeaway}
+\textbf{Core goal:} Give students the governing organizing axis of GW data analysis: the spectrum from phase-coherent matched filtering down to unmodeled/stochastic/global-fit methods.
+\end{takeaway}
+
+\openbeat The full 6-row reference table is on screen.
+
+\textbf{What to say:} ``I will not read this table cell by cell — keep it as your study cheat sheet. Just note the \textbf{single organizing axis} as your eye moves from top to bottom: at the top (CBC), waveform knowledge is ultra-precise so we extract masses, spins, tidal deformability $\tilde{\Lambda}$, sky maps, and $H_0$ coherently. At the bottom (Bursts, SGWB, LISA), waveform uncertainty or signal confusion dominates, shifting us from template banks to wavelets, spatial cross-correlations, and SBI.''
+
+\begin{itemize}
+  \item \click{1} \textit{Governing axis \& multi-messenger callout appears.} Highlight the BNS/NSBH multi-messenger urgency: \code{BAYESTAR} and \code{DINGO-BNS} must deliver sky maps and distances in \textbf{seconds}, before optical kilonovae fade!
+\end{itemize}
+\transition{Now let's get mathematical. How do we build the optimal filter for a known waveform buried in colored interferometer noise?}
+
+% ---------- SLIDE 8 ----------
+\slidehead{8}{IV. Stationary Noise \& Inner Product}{inner-product}{4.5 min $\cdot$ Cumul.~0:27}{5 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Show why Fourier space diagonalizes stationary noise covariance and introduce the noise-weighted inner product $\langle a \mid b \rangle$ — the single mathematical object underlying matched filtering, Fisher matrices, and the Whittle likelihood.
+\end{takeaway}
+
+\openbeat The time-domain covariance setup $\mathrm{Cov}[n(t), n(t')] = C(|t-t'|)$ is visible.
+
+\textbf{What to say:} ``Suppose over a short segment $T$ (say 4 to 128 seconds) detector noise is zero-mean, stationary, and Gaussian. In the time domain, its covariance is a dense $N\times N$ Toeplitz matrix — for 128 seconds at 4096 Hz, $N \approx 5\times 10^5$, and inverting $C$ costs $O(N^3)$!''
+
+\begin{itemize}
+  \item \click{1} \textit{Wiener--Khinchin theorem \& one-sided PSD definition appear.} ``By the \textbf{Wiener--Khinchin theorem}, transforming to frequency space \emph{diagonalizes} stationary noise covariance: $\mathbb{E}[\tilde{n}^*(f)\tilde{n}(f')] = \frac{1}{2}S_n(|f|)\delta(f-f')$. Different frequency bins become statistically independent!'' \textit{(Note: you can leave the collapsible derivation closed unless a student asks; the full finite-$T$ derivation is also in Appendix A, Slide 31.)}
+  \item \click{2} \textit{Boxed Noise-Weighted Inner Product appears:}
+    \[ \langle a \mid b \rangle \;=\; 4\,\mathrm{Re}\int_0^\infty \frac{\tilde{a}^*(f)\,\tilde{b}(f)}{S_n(f)}\,df \]
+    ``Memorize this single expression — it is the Swiss Army knife of all GW data analysis.''
+  \item \click{3} \textit{Geometric intuition (whitening) appears.} ``Think of dividing both $\tilde{a}(f)$ and $\tilde{b}(f)$ by $\sqrt{S_n(f)}$: that \textbf{whitens} the data. The seismic wall below 20 Hz and the 60 Hz power line have huge $S_n(f)$, so $1/S_n(f)$ automatically zeroes them out!''
+  \item \click{4} \textit{Euclidean dot product insight appears.} ``Once whitened, optimal colored-noise signal processing reduces to an ordinary Euclidean dot product in Hilbert space!''
+  \item \click{5} \textit{Optimal SNR formula appears.} ``And the maximum achievable SNR of a known waveform $h$ is just its Hilbert-space norm: $\rho_{\mathrm{opt}} = \sqrt{\langle h \mid h \rangle}$.''
+\end{itemize}
+\transition{Now let's use this inner product to build the optimal detection statistic — and discover why it breaks horribly on real LIGO glitches.}
+
+% ---------- SLIDE 9 ----------
+\slidehead{9}{IV. Matched Filtering, Banks \& Vetoes}{matched-filtering}{4.5 min $\cdot$ Cumul.~0:31.5}{2 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Derive matched filtering as a fast FFT scan over arrival time $t_c$ and phase $\phi_c$, explain template-bank geometry, and reveal why raw SNR fails on glitches without Bruce Allen's $\chi^2$ veto.
+\end{takeaway}
+
+\openbeat Historical lineage bar (North 1943 WWII radar $\to$ Wainstein \& Zubakov 1962 $\to$ Sathyaprakash \& Dhurandhar 1991; Owen 1996 $\to$ \code{FINDCHIRP} $\to$ \code{PyCBC}/\code{GstLAL}/\code{MBTA}/\code{SPIIR}) is visible.
+
+\textbf{What to say:} ``Dwight North derived the matched filter for WWII radar in 1943; by the Neyman--Pearson lemma, it maximizes detection probability at fixed false-alarm rate in stationary Gaussian noise.''
+
+\begin{itemize}
+  \item \click{1} \textit{Complex matched-filter SNR $z(t_c)$ appears.}
+    \[ z(t_c) = 4\int_0^\infty \frac{\tilde{d}(f)\,\tilde{h}^*(f)}{S_n(f)}\,e^{2\pi i f t_c}\,df, \qquad \rho(t_c) = |z(t_c)| \]
+    ``Look at two huge computational gifts hidden in one line: first, scanning over \emph{every} possible arrival time $t_c$ is just a single inverse FFT ($O(N\log N)$)! Second, taking the complex modulus $|z(t_c)|$ automatically maximizes analytically over the unknown coalescence phase $\phi_c$!''
+  \item \click{2} \textit{Template banks \& Allen's $\chi^2$ veto + re-weighted SNR $\hat{\rho}$ appear.}
+    \begin{itemize}
+      \item \textbf{Template banks:} ``Intrinsic parameters $(m_1, m_2, \chi_{1z}, \chi_{2z})$ cannot be maximized analytically. Owen (1996) turned template placement into Riemannian geometry using the mismatch metric $g_{ij}$ — modern LVK banks tile parameter space with $10^5\text{--}10^6$ templates at $\ge 97\%$ minimal match.''
+      \item \textbf{Why raw $\rho$ fails in real data:} ``$\langle d \mid \hat{h} \rangle$ only integrates the \emph{total} projection across frequency! A loud, 10-millisecond blip glitch can dump enormous broadband energy and spike $\rho = 15$ even though it looks nothing like a chirp.''
+      \item \textbf{Allen's $\chi^2$ veto (2005):} ``Bruce Allen's genius fix: divide the template into $p$ equal-SNR frequency bands. A true chirp contributes $\rho/p$ in \emph{every} band ($\chi_r^2 \approx 1$). A glitch fails violently ($\chi_r^2 \gg 1$), and the re-weighted ranking statistic $\hat{\rho} = \rho / [\frac{1}{2}(1 + (\chi_r^2)^3)]^{1/6}$ crushes it!''
+    \end{itemize}
+\end{itemize}
+\transition{Let's not leave this as an equation on a slide — let's inject a real binary chirp AND a loud blip glitch into colored aLIGO noise live right now!}
+
+% ---------- SLIDE 10 ----------
+\slidehead{10}{Lab 1: Matched Filtering \& Glitch Veto}{mf-explorer}{6 min $\cdot$ Cumul.~0:37.5}{3 clicks (lookout answers)}
+\begin{takeaway}
+\textbf{Core goal:} Make whitening, phase-mismatch sensitivity, and Bruce Allen's $\chi^2$ glitch rejection visceral in real time using a genuine in-browser radix-2 FFT.
+\end{takeaway}
+
+\begin{demo}{Matched Filtering, Whitening \& $\chi^2$ Veto (\wanchor{mf-explorer})}
+\begin{enumerate}
+  \item \textbf{Initial state (do not touch sliders yet!):} Point to the top-left raw time series. \askroom{Can anyone spot the binary black hole merger by eye in the raw strain?} Nobody can — low-frequency seismic noise buries it. Now point to the bottom-left SNR plot and readout bar:
+  \begin{itemize}
+    \item \textbf{At the chirp:} $\rho = \mathbf{13.5},\ \chi_r^2 = \mathbf{0.87} \implies \hat{\rho} = \mathbf{13.5}$ (untouched!).
+    \item \textbf{At the blip glitch:} raw $\rho = \mathbf{15.2}$ (\emph{louder than the real merger!!}), but $\chi_r^2 = \mathbf{61.3} \implies$ \textbf{crushed to $\hat{\rho} = \mathbf{2.2}$!}
+  \end{itemize}
+  Point to the bottom-right 8-band bar chart: every band lights up evenly for the chirp; the blip piles up unevenly across bands.
+  \item \textbf{Action 1 — Toggle Whitening:} Switch the top-left time-domain display to \textbf{Whitened}. Watch the seismic drift disappear instantly and both the chirp and the sharp blip pop clean out of the noise. \textit{(\click{1} reveals Lookout Answer 1 if you want to display it.)}
+  \item \textbf{Action 2 — Detune \code{Template M\_c}:} Drag \code{Template M\_c} from \code{28.0}~$M_\odot$ $\to$ \code{31.0}~$M_\odot$ (just a $\sim 10\%$ mass error!). Watch the chirp's raw SNR drop from $\mathbf{13.5 \to 12.0}$, its $\chi_r^2$ jump from $\mathbf{0.87 \to 2.71}$, and its re-weighted $\hat{\rho}$ plunge from $\mathbf{13.5 \to 8.1}$! \textit{Point out:} ``That is why template banks need $10^5\text{--}10^6$ templates — a tiny mass mismatch lets the phase slip out of lock across dozens of cycles!'' \textit{(\click{2} reveals Answer 2; \click{3} reveals Answer 3.)}
+  \item \textbf{Optional Action 3 (if time permits):} Drag \code{Template M\_c} back to \code{28.0} and lower \code{Signal SNR} to $\sim 7$ to show matched filtering still locking onto a signal that is invisible even in the whitened trace.
+\end{enumerate}
+\end{demo}
+\transition{Matched filtering is mathematically unbeatable when we know the waveform template. What do we do when Nature hands us a core-collapse supernova or a stochastic background with NO phase template?}
+
+% ---------- SLIDE 11 ----------
+\slidehead{11}{IV. Unmodeled, Wavelet \& Cross-Correlation Methods}{unmodeled-methods}{4 min $\cdot$ Cumul.~0:41.5}{1 click}
+\begin{takeaway}
+\textbf{Core goal:} Contrast the two template-free pillars of GW search: coherent time-frequency wavelets (bursts) and multi-detector spatial cross-correlation (stochastic backgrounds \& PTA Hellings--Downs).
+\end{takeaway}
+
+\openbeat Dual SVG (\code{tf-and-xcorr}): Left = Constant-$Q$ time-frequency tiling with excess-power chirp track; Right = Exact Hellings--Downs quadrupolar correlation curve $\Gamma(\theta_{ab})$ with representative PTA angular bins.
+
+\textbf{What to say:} ``When you lack a deterministic phase template, you trade template sensitivity for generality using two broad strategies:''
+
+\begin{itemize}
+  \item \click{1} \textit{Two side-by-side method columns appear.}
+  \begin{itemize}
+    \item \textbf{Left — Time-Frequency Excess Power (\code{cWB} \& \code{BayesWave}):} \gesture{Point to the constant-$Q$ tiles on the left.} ``A standard fixed-window STFT cannot simultaneously resolve a short high-frequency merger and a long low-frequency inspiral. Constant-$Q$ transforms and Wilson--Daubechies--Meyer (WDM) wavelets scale box widths logarithmically with frequency. Coherent WaveBurst (\code{cWB}) demands coherent excess power across detectors consistent with a single sky direction; Neil Cornish's \code{BayesWave} fits both signals and glitches jointly as a variable number of sine-Gaussian wavelets via Reversible-Jump MCMC.''
+    \item \textbf{Right — Cross-Correlation \& Hellings--Downs (SGWB \& PTAs):} \gesture{Point to the quadrupolar curve on the right.} ``For a stochastic background that looks like noise in any single detector, cross-correlate pairs of detectors: $\hat{Y} \propto \int \tilde{d}_1^*(f)\tilde{d}_2(f)Q(f)\,df$. Independent detector noises average to zero; shared GW power builds as $\sqrt{T_{\mathrm{obs}}}$. In Pulsar Timing Arrays, the smoking gun of genuine gravitational waves is this exact \textbf{Hellings--Downs curve (1983)} across pulsar angular separations $\theta_{ab}$ — quadrupolar, dipping negative around $90^\circ$, unlike clock errors (monopolar) or solar-system ephemeris errors (dipolar). That's the signature NANOGrav, EPTA+InPTA, PPTA, and CPTA reported in 2023!''
+  \end{itemize}
+\end{itemize}
+
+\begin{coach}{End of Overview I — Natural Coffee Break / Q\&A Checkpoint (0:45--0:55)}
+This closes \textbf{Overview I (Parts I--IV)}. Take 5--10 minutes for questions here! When you resume for \textbf{Overview II}, pick up directly on Slide 12 (\anchor{inverse-problem}): \emph{``Detection was only the starting gun — now we solve the inverse problem.''}
+\end{coach}

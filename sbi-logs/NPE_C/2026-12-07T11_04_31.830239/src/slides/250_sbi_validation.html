@@ -1,0 +1,22 @@
+<section class="slide tslide wide" id="sbi-validation" data-title="VII. Trusting Neural Posteriors: Calibration & SBC">
+<div class="act-kicker">VII · The Paradigm Shift: Simulation-Based Inference (SBI)</div>
+<h2>Never trust a neural posterior without verifying its calibration!</h2>
+<p>Unlike exact MCMC in the infinite-chain limit, a neural surrogate \(q_\phi(\boldsymbol{\theta}\mid\mathbf{x})\) can silently become <b>overconfident</b> (underdispersed \(\to\) false discoveries!) or fail <b>out-of-distribution</b> (unexpected glitch or eccentric merger outside training priors). Modern GW &amp; multi-messenger SBI mandates four verification pillars:</p>
+<div class="two-col asymm">
+<div>
+<ol>
+<li class="step"><b>Simulation-Based Calibration (SBC) &amp; PP-Plots</b> (Cook et al. 2006; Talts et al. 2018, <a href="https://arxiv.org/abs/1804.06788" target="_blank" rel="noopener">arXiv:1804.06788</a>): For test pairs \((\boldsymbol{\theta}^*, \mathbf{x}^*) \sim p(\boldsymbol{\theta})p(\mathbf{x}\mid\boldsymbol{\theta})\), the rank of \(\boldsymbol{\theta}^*\) inside samples from \(q_\phi(\boldsymbol{\theta}\mid\mathbf{x}^*)\) must be <b>uniform on \([0,1]\)</b>; empirical coverage must hug the diagonal!</li>
+<li class="step"><b>High-Dimensional Coverage (<code>TARP</code>)</b> (Lemos et al. 2023, <a href="https://arxiv.org/abs/2302.03026" target="_blank" rel="noopener">arXiv:2302.03026</a>): Necessary <em>and sufficient</em> check of joint multivariate calibration (since 1D marginals can look calibrated while joint correlations fail!).</li>
+<li class="step"><b>Importance-Sampling Self-Audit (<code>DINGO-IS</code>)</b> (Dax et al. 2023): Whenever an explicit likelihood exists, reweight samples by \(w_i = \mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta}_i)\pi(\boldsymbol{\theta}_i) / q_\phi(\boldsymbol{\theta}_i\mid\mathbf{d})\). High sample efficiency \(\epsilon_{\mathrm{eff}} = N_{\mathrm{eff}}/N\) <em>certifies</em> exactness; \(\epsilon_{\mathrm{eff}} \ll 1\) immediately flags an OOD failure!<span class="fn">See <a href="#appendix-dingo-is">Appendix B</a> for Kish's effective sample size \(N_{\mathrm{eff}} = (\sum w_i)^2 / \sum w_i^2\) and the unbiased evidence estimator \(\hat{Z} = \frac{1}{N}\sum w_i\).</span></li>
+<li class="step"><b>Posterior Predictive Checks (PPC):</b> Push inferred \(\boldsymbol{\theta}_s \sim q_\phi(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}})\) back through the forward simulator — do simulated waveforms + noise match \(\mathbf{x}_{\mathrm{obs}}\)?</li>
+</ol>
+</div>
+<div>
+<figure class="paper-fig compact">
+  <img src="figures/fig_under_and_overdispersion.png" alt="Posterior miscalibration pathologies: exact, overdispersed, shifted, and underdispersed">
+  <figcaption><b>Miscalibration pathologies:</b> Underdispersed (overconfident, blue) posteriors produce false claims of precision; overdispersed (red) are conservative (preferred if imperfect; Hermans et al. 2022, <a href="https://arxiv.org/abs/2110.06581" target="_blank" rel="noopener">arXiv:2110.06581</a>).</figcaption>
+</figure>
+<div class="svgfig step" data-figure="sbc-archetypes"></div>
+</div>
+</div>
+</section>

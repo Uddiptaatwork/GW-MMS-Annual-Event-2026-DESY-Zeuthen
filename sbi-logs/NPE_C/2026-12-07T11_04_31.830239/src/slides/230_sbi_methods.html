@@ -1,0 +1,38 @@
+<section class="slide tslide wide" id="sbi-methods" data-title="VII. The Neural SBI Trinity: NPE, NLE, NRE">
+<div class="act-kicker">VII · The Paradigm Shift: Simulation-Based Inference (SBI)</div>
+<h2>Three ways to learn Bayes' theorem from simulations</h2>
+<div class="two-col asymm">
+<div>
+<div class="card accent-mag" style="margin-bottom:.7em">
+  <h3><span class="badge">1.</span> Neural Posterior Estimation (NPE &amp; FMPE)</h3>
+  <p>Train a conditional <b>Normalizing Flow</b> (or continuous <b>Flow Matching</b> vector field) \(q_\phi(\boldsymbol{\theta}\mid\mathbf{x})\) directly on simulated pairs \((\boldsymbol{\theta}, \mathbf{x}) \sim p(\boldsymbol{\theta})p(\mathbf{x}\mid\boldsymbol{\theta})\):</p>
+  \[ \mathcal{L}_{\mathrm{NPE}}(\phi) \;=\; -\mathbb{E}_{p(\boldsymbol{\theta},\mathbf{x})}\!\big[\ln q_\phi(\boldsymbol{\theta} \mid \mathbf{x})\big] \]
+  <p><b>Superpower:</b> Fully amortized — draw \(10^4\) posterior samples for <em>any</em> new observation \(\mathbf{x}_{\mathrm{obs}}\) in milliseconds–seconds! Density is tractable (enabling exact Importance Sampling!).</p>
+</div>
+<div class="card accent-blue step" style="margin-bottom:.7em">
+  <h3><span class="badge">2.</span> Neural Likelihood Estimation (NLE)</h3>
+  <p>Learn a conditional flow for the likelihood \(q_\phi(\mathbf{x}\mid\boldsymbol{\theta})\) via \(-\mathbb{E}[\ln q_\phi(\mathbf{x}\mid\boldsymbol{\theta})]\), then run MCMC at test time.</p>
+  <p><b>Superpower:</b> Trivial to swap priors \(p(\boldsymbol{\theta})\) or multiply likelihoods across independent multi-messenger datasets without retraining!</p>
+</div>
+<div class="card accent-brown step">
+  <h3><span class="badge">3.</span> Neural Ratio Estimation (NRE &amp; TMNRE)</h3>
+  <p>Train a binary classifier \(d_\phi(\boldsymbol{\theta}, \mathbf{x})\) to separate <b>joint</b> \((\boldsymbol{\theta},\mathbf{x}) \sim p(\boldsymbol{\theta},\mathbf{x})\) from <b>shuffled marginals</b> \(p(\boldsymbol{\theta})p(\mathbf{x})\):</p>
+  \[ \frac{d_\phi^*(\boldsymbol{\theta},\mathbf{x})}{1 - d_\phi^*(\boldsymbol{\theta},\mathbf{x})} \;=\; \frac{p(\boldsymbol{\theta},\mathbf{x})}{p(\boldsymbol{\theta})\,p(\mathbf{x})} \;=\; \frac{p(\mathbf{x}\mid\boldsymbol{\theta})}{p(\mathbf{x})} \;=\; \frac{p(\boldsymbol{\theta}\mid\mathbf{x})}{p(\boldsymbol{\theta})} \]
+  <p><b>Superpower:</b> Target any low-D marginal directly (implicitly marginalizing nuisance parameters like glitches/noise!) and zoom in sequentially via prior truncation (<b>TMNRE</b>, Miller et al. 2021).</p>
+</div>
+</div>
+<div>
+<figure class="paper-fig">
+  <img src="figures/fig_sbi_pipeline2.png" alt="End-to-end Neural SBI architecture with simulator, summary network, and density estimator">
+  <figcaption><b>Anatomy of modern Neural SBI:</b> Physics simulator generates \((\boldsymbol{\theta}, \mathbf{x})\); an embedding network \(T_\phi(\mathbf{x})\) compresses raw spectra/time series end-to-end while jointly optimizing the inference network. <span class="cite">Adapted from C. Weniger (ICTP-SAIFR SBI Course) &amp; Cranmer et al. (2020).</span></figcaption>
+</figure>
+<details class="derivation step">
+<summary>Proof: why NPE minimizes expected KL divergence</summary>
+<div>
+\[ \begin{aligned} \mathcal{L}_{\mathrm{NPE}}(\phi) &= -\iint p(\mathbf{x})\,p(\boldsymbol{\theta}\mid\mathbf{x})\,\ln q_\phi(\boldsymbol{\theta}\mid\mathbf{x})\,d\boldsymbol{\theta}\,d\mathbf{x} \\ &= \mathbb{E}_{p(\mathbf{x})}\!\Big[D_{\mathrm{KL}}\big(p(\boldsymbol{\theta}\mid\mathbf{x})\,\|\,q_\phi(\boldsymbol{\theta}\mid\mathbf{x})\big)\Big] + \underbrace{\mathbb{E}_{p(\mathbf{x})}\!\big[H(p(\boldsymbol{\theta}\mid\mathbf{x}))\big]}_{\text{const in }\phi} \end{aligned} \]
+<p>With infinite capacity and simulations, the global minimum satisfies \(q_{\phi^*}(\boldsymbol{\theta}\mid\mathbf{x}) = p(\boldsymbol{\theta}\mid\mathbf{x})\) for every \(\mathbf{x}\) in the support of \(p(\mathbf{x})\). Forward KL is <b>mass-covering</b>: it avoids missing secondary modes!</p>
+</div>
+</details>
+</div>
+</div>
+</section>

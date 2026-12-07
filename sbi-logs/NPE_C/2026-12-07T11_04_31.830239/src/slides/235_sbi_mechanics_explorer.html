@@ -1,0 +1,160 @@
+<section class="slide" id="sbi-mech-explorer" data-title="Lab 3a: Live NPE, NLE & NRE Neural Trainers">
+<div id="sbm-app">
+<header class="band"><div class="wrap">
+<div class="act-kicker">Interactive Instrument III-A · Live Neural SBI Training Under the Hood</div>
+<h1>Training SBI live: Joint-Slice ABC, NPE Flow, NLE &amp; NRE Classifier</h1>
+<p class="lede">Train genuine neural networks <b>live in your browser with Adam</b> for all three SBI families — <b>NPE</b> (4-layer RealNVP normalizing flow), <b>NLE</b> (conditional neural likelihood with zero-retrain prior swapping), and <b>NRE</b> (joint-vs-marginal binary classifier) — watching both training and held-out validation loss curves converge onto the exact Bayesian posterior.<span class="fn">Inspired by the ETH Zürich Bayesian Statistics Week 10 SBI lecture (<code>sbi_lecture</code>: W04 Joint-Slice ABC, B12 Live RealNVP Flow, and <code>widgets_train.py</code> live NPE/NLE/NRE trainers). All forward passes, exact gradients, and Adam updates execute live in JavaScript.</span></p>
+<details class="lookout" open>
+<summary>Things to look out for</summary>
+<ol>
+<li><b>Tab 1 (Joint-Slice ABC):</b> Drag \(x_{\mathrm{obs}}\) and tighten \(\epsilon\) from \(0.50\) to \(0.06\) to see why Bayes' rule is a horizontal slice of \(p(\theta, x)\).<span class="step lookout-answer"><span class="lookout-arrow">→</span> Smaller \(\epsilon\) removes bias but kills acceptance efficiency — motivating neural models that learn smoothly across all \((\theta, x)\).</span></li>
+<li><b>Tab 2 (Live NPE Flow):</b> Press <b>▶ Train NPE</b> and watch the 5-panel flow warp \(\mathbf{z}\sim\mathcal{N}(0,I)\) into a curved GW banana as Train &amp; Val NLL drop toward the analytic entropy floor.<span class="step lookout-answer"><span class="lookout-arrow">→</span> Four affine-coupling layers with triangular Jacobians smoothly bend a unit Gaussian into a strongly curved posterior while keeping \(\ln q_\phi(\boldsymbol{\theta}\mid\mathbf{x})\) exact.</span></li>
+<li><b>Tab 3 (Live NLE + Prior Swap):</b> Press <b>▶ Train NLE</b> to learn \(q_\phi(s_+, s_\times \mid \cos\iota, d_L)\). Once trained, switch the <b>Prior</b> dropdown to <i>EM Host Galaxy</i>!<span class="step lookout-answer"><span class="lookout-arrow">→</span> Because NLE learns only the likelihood factor of Bayes' theorem, swapping from a flat/volumetric prior to an EM host-galaxy prior slices the banana instantaneously with <b>zero retraining</b>!</span></li>
+<li><b>Tab 4 (Live NRE Classifier):</b> Press <b>▶ Train NRE</b> and watch Train &amp; Val BCE drop from the coin-flip baseline \(\ln 2 \approx 0.693\) while the 2D classifier surface carves out the exact curved GW banana posterior!<span class="step lookout-answer"><span class="lookout-arrow">→</span> At step 0 the untrained classifier outputs \(D_\omega \approx 0.5\) everywhere. As BCE falls, \(r_\omega = D_\omega/(1-D_\omega)\) converges to the exact likelihood-to-evidence ratio \(p(\mathbf{x}\mid\boldsymbol{\theta})/p(\mathbf{x})\)!</span></li>
+</ol>
+</details>
+</div></header>
+
+<section class="band ctl pinned"><div class="wrap">
+<div class="row" style="margin-top:0;margin-bottom:10px">
+  <span class="seg" id="sbm-tabs">
+    <button type="button" data-tab="slice" aria-pressed="false">1. Joint-Slice ABC</button>
+    <button type="button" data-tab="flow" aria-pressed="true">2. Train NPE (Flow)</button>
+    <button type="button" data-tab="nle" aria-pressed="false">3. Train NLE (+ Prior Swap)</button>
+    <button type="button" data-tab="nre" aria-pressed="false">4. Train NRE (Classifier)</button>
+  </span>
+  <span class="readout-bar" id="sbm-stat" style="margin:0 0 0 auto"></span>
+</div>
+
+<!-- Tab 1 Controls: Joint-Slice ABC -->
+<div class="groups" id="sbm-ctl-slice" hidden>
+  <fieldset><legend>Joint Cloud \(p(\mathcal{M}_c, \hat{x})\)</legend><div id="sbm-g-slice1"></div></fieldset>
+  <fieldset><legend>Tolerance &amp; Pool</legend><div id="sbm-g-slice2"></div></fieldset>
+  <fieldset><legend>Actions</legend>
+    <div class="row" style="margin-top:4px">
+      <button class="ghost" id="sbm-sl-seed" type="button">New pool</button>
+      <button class="ghost" id="sbm-sl-reset" type="button">Reset</button>
+    </div>
+  </fieldset>
+</div>
+
+<!-- Tab 2 Controls: Live NPE (4-Layer RealNVP Flow) -->
+<div class="groups" id="sbm-ctl-flow">
+  <fieldset><legend>GW Banana Target Geometry</legend><div id="sbm-g-flow"></div></fieldset>
+  <fieldset><legend>Live NPE Adam Trainer (In-Browser)</legend>
+    <div class="row" style="margin-top:4px">
+      <button class="ghost primary" id="sbm-fl-train" type="button">▶ Train NPE</button>
+      <button class="ghost" id="sbm-fl-step" type="button">+30 steps</button>
+      <button class="ghost" id="sbm-fl-reset" type="button">↺ Reset</button>
+    </div>
+  </fieldset>
+</div>
+
+<!-- Tab 3 Controls: Live NLE Trainer + Prior Swap -->
+<div class="groups" id="sbm-ctl-nle" hidden>
+  <fieldset><legend>Live NLE Adam Trainer</legend>
+    <div class="row" style="margin-top:4px">
+      <button class="ghost primary" id="sbm-nle-train" type="button">▶ Train NLE</button>
+      <button class="ghost" id="sbm-nle-step" type="button">+40 steps</button>
+      <button class="ghost" id="sbm-nle-reset" type="button">↺ Reset</button>
+    </div>
+  </fieldset>
+  <fieldset><legend>Bayes' Rule Prior Swap (Zero Retraining!)</legend>
+    <div class="row" style="margin-top:4px">
+      <span class="sel"><select id="sbm-nle-prior" aria-label="Prior for NLE">
+        <option value="flat" selected>Uniform prior on (cos ι, d_L)</option>
+        <option value="vol">Volumetric prior π(d_L) ∝ d_L²</option>
+        <option value="em">Multi-Messenger EM Host (d_L = 40.5 ± 2.4 Mpc)</option>
+      </select></span>
+    </div>
+  </fieldset>
+</div>
+
+<!-- Tab 4 Controls: Live NRE Binary Classifier Trainer -->
+<div class="groups" id="sbm-ctl-nre" hidden>
+  <fieldset><legend>Live NRE Classifier Adam Trainer</legend>
+    <div class="row" style="margin-top:4px">
+      <button class="ghost primary" id="sbm-nre-train" type="button">▶ Train NRE</button>
+      <button class="ghost" id="sbm-nre-step" type="button">+50 steps</button>
+      <button class="ghost" id="sbm-nre-reset" type="button">↺ Reset</button>
+    </div>
+  </fieldset>
+  <fieldset><legend>Probe \(\boldsymbol{\theta} = (\cos\iota,\, d_L)\)</legend><div id="sbm-g-nre"></div></fieldset>
+  <fieldset><legend>Surface View</legend>
+    <div class="row" style="margin-top:4px">
+      <span class="seg" id="sbm-nre-surf">
+        <button type="button" data-surf="prob" aria-pressed="true">Classifier \(D_\omega\)</button>
+        <button type="button" data-surf="post" aria-pressed="false">Posterior \(p(\boldsymbol{\theta})r_\omega\)</button>
+      </span>
+    </div>
+  </fieldset>
+</div>
+</div></section>
+
+<section class="band ctl ctl-eq"><div class="wrap">
+<div class="model" id="sbm-eq">
+\[ \mathcal{L}_{\mathrm{NPE}} = -\mathbb{E}_{p(\boldsymbol{\theta},\mathbf{x})}\!\big[\ln q_\phi(\boldsymbol{\theta}\mid\mathbf{x})\big], \qquad \mathcal{L}_{\mathrm{NLE}} = -\mathbb{E}_{p(\boldsymbol{\theta},\mathbf{x})}\!\big[\ln q_\phi(\mathbf{x}\mid\boldsymbol{\theta})\big], \qquad \mathcal{L}_{\mathrm{NRE}} = -\tfrac{1}{2}\mathbb{E}_{\mathrm{joint}}[\ln D_\omega] - \tfrac{1}{2}\mathbb{E}_{\mathrm{marg}}[\ln(1 - D_\omega)] \]
+</div>
+</div></section>
+
+<main class="band"><div class="wrap">
+<!-- Panel 1: Joint-Slice ABC -->
+<div class="panels even" id="sbm-pan-slice" hidden>
+  <figure>
+    <figcaption><b>Joint distribution \(p(\mathcal{M}_c, x_{\mathrm{chirp}})\) &amp; \(\epsilon\)-slice</b> <span class="lg"><i class="dot-lg" style="background:var(--mute)"></i><b>rejected</b><i class="dot-lg" style="background:var(--brown)"></i><b>accepted \(|x - x_{\mathrm{obs}}| &lt; \epsilon\)</b></span></figcaption>
+    <div class="fig" id="sbm-fS1" style="height:350px"><canvas id="sbm-cS1"></canvas></div>
+    <p class="note">Horizontal band selects simulated GW chirp-mass draws whose noisy inspiral summary lands within \(\epsilon\) of \(x_{\mathrm{obs}}\).</p>
+  </figure>
+  <figure>
+    <figcaption><b>Conditional slice: ABC histogram vs. exact posterior</b> <span class="lg"><i class="sw sw3"></i><b>ABC accepted</b><i class="ln k"></i><b>exact \(p(\mathcal{M}_c\mid x_{\mathrm{obs}})\)</b><i class="ln d"></i><b>prior</b></span></figcaption>
+    <div class="fig" id="sbm-fS2" style="height:350px"><canvas id="sbm-cS2"></canvas></div>
+    <p class="note">Large \(\epsilon\) blurs toward the prior; tiny \(\epsilon\) leaves only a handful of noisy samples.</p>
+  </figure>
+</div>
+
+<!-- Panel 2: Live NPE (4-Layer RealNVP Flow) -->
+<div id="sbm-pan-flow">
+  <div class="flow-strip">
+    <figure><figcaption><b>Base \(\mathbf{z}\sim\mathcal{N}(0,I)\)</b></figcaption><div class="fig" id="sbm-fF0" style="height:245px"><canvas id="sbm-cF0"></canvas></div></figure>
+    <figure><figcaption><b>After layer \(f_1\)</b></figcaption><div class="fig" id="sbm-fF1" style="height:245px"><canvas id="sbm-cF1"></canvas></div></figure>
+    <figure><figcaption><b>After layer \(f_2\)</b></figcaption><div class="fig" id="sbm-fF2" style="height:245px"><canvas id="sbm-cF2"></canvas></div></figure>
+    <figure><figcaption><b>After layer \(f_3\)</b></figcaption><div class="fig" id="sbm-fF3" style="height:245px"><canvas id="sbm-cF3"></canvas></div></figure>
+    <figure><figcaption><b>\(f_4(\mathbf{z})\) vs. GW target</b></figcaption><div class="fig" id="sbm-fF4" style="height:245px"><canvas id="sbm-cF4"></canvas></div></figure>
+  </div>
+  <figure style="margin-top:16px">
+    <figcaption><b>NPE Forward-KL NLL Curves</b> <span class="lg"><i class="ln m"></i><b>Train NLL</b><i class="ln t"></i><b>Held-out Val NLL</b><i class="ln g"></i><b>Exact entropy floor</b></span></figcaption>
+    <div class="fig" id="sbm-fFLoss" style="height:195px"><canvas id="sbm-cFLoss"></canvas></div>
+  </figure>
+</div>
+
+<!-- Panel 3: Live NLE Trainer + Prior Swap -->
+<div class="panels even" id="sbm-pan-nle" hidden>
+  <figure>
+    <figcaption><b id="sbm-nle-cap">Learned NLE Posterior \(\propto q_\phi(\mathbf{x}_{\mathrm{obs}}\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})\)</b> <span class="lg"><i class="sw sw1"></i><b>NLE posterior</b><i class="ln k"></i><b>exact 68% HPD</b><i class="dot-lg" style="background:var(--truth)"></i><b>truth \(\star\)</b></span></figcaption>
+    <div class="fig" id="sbm-fL1" style="height:350px"><canvas id="sbm-cL1"></canvas></div>
+    <p class="note">Conditional neural likelihood \(q_\phi(s_+, s_\times \mid \cos\iota, d_L)\) trained on GW simulations, combined explicitly via Bayes' theorem with your selected prior!</p>
+  </figure>
+  <figure>
+    <figcaption><b>NLE Likelihood NLL Curves (\(-\mathbb{E}[\ln q_\phi(\mathbf{x}\mid\boldsymbol{\theta})]\))</b> <span class="lg"><i class="ln d"></i><b>Train NLL</b><i class="ln t"></i><b>Held-out Val NLL</b><i class="ln g"></i><b>Exact noise floor</b></span></figcaption>
+    <div class="fig" id="sbm-fL2" style="height:350px"><canvas id="sbm-cL2"></canvas></div>
+    <p class="note">Press <b>▶ Train NLE</b> to watch the surrogate likelihood learn the nonlinear GW forward mapping \((d_L, \cos\iota) \mapsto (s_+, s_\times)\) and noise variance from scratch!</p>
+  </figure>
+</div>
+
+<!-- Panel 4: Live NRE Binary Classifier Trainer -->
+<div class="panels even" id="sbm-pan-nre" hidden>
+  <figure>
+    <figcaption><b id="sbm-ncap">Trained Classifier \(D_\omega(\cos\iota, d_L, \mathbf{x}_{\mathrm{obs}})\)</b> <span class="lg"><i class="sw sw3"></i><b>learned \(D_\omega\) / NRE</b><i class="ln k"></i><b>exact 68% HPD</b><i class="dot-lg" style="background:var(--truth)"></i><b>probed \(\boldsymbol{\theta}\)</b></span></figcaption>
+    <div class="fig" id="sbm-fN1" style="height:350px"><canvas id="sbm-cN1"></canvas></div>
+    <p class="note">Starts flat at \(D_\omega \approx 0.5\) (untrained). As BCE falls, the classifier carves out the curved GW banana posterior via \(r_\omega = D_\omega/(1 - D_\omega)\)!</p>
+  </figure>
+  <figure>
+    <figcaption><b>NRE Binary Cross-Entropy (BCE) Curves</b> <span class="lg"><i class="ln m"></i><b>Train BCE</b><i class="ln t"></i><b>Held-out Val BCE</b><i class="ln k"></i><b>Coin-flip \(\ln 2\)</b></span></figcaption>
+    <div class="fig" id="sbm-fN2" style="height:350px"><canvas id="sbm-cN2"></canvas></div>
+    <p class="note">Trained on balanced joint pairs \((\boldsymbol{\theta}, \mathbf{x}) \sim p(\boldsymbol{\theta},\mathbf{x})\) vs. shuffled marginals \((\boldsymbol{\theta}, \mathbf{x}') \sim p(\boldsymbol{\theta})p(\mathbf{x})\).</p>
+  </figure>
+</div>
+</div></main>
+<footer class="band"><div class="wrap foot">All three neural SBI trainers (NPE 4-layer RealNVP flow, NLE conditional density MLP, NRE binary-classifier MLP) run live backpropagation &amp; Adam optimization in-browser.</div></footer>
+</div>
+</section>

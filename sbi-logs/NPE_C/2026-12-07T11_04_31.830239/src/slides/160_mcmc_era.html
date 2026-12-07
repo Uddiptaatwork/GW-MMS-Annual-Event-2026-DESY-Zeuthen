@@ -1,0 +1,24 @@
+<section class="slide tslide wide" id="mcmc-era" data-title="VI. Era 2: Markov Chain Monte Carlo">
+<div class="act-kicker">VI · Standard Inference Techniques (Historical Evolution)</div>
+<h2>Era 2 (1998–2015): Markov Chain Monte Carlo</h2>
+<p><b>History:</b> Metropolis et al. (1953) &amp; Hastings (1970) \(\to\) <b>Christensen &amp; Meyer (1998, 2001)</b> pioneer Bayesian MCMC on GW inspirals \(\to\) Röver et al. (2006), van der Sluys et al. (2008) \(\to\) <b><code>LALInferenceMCMC</code></b> (Veitch et al. 2015, <i>PRD</i> 91, 042003), Parallel Tempering (<code>PTMCMC</code>), affine-invariant ensemble sampling (<code>emcee</code>), and Cornish's trans-dimensional <b>RJMCMC</b> (<code>BayesWave</code>).</p>
+<div class="recipe">
+<div class="step">
+  <p class="recipe-step"><b>1. Propose</b> a new point \(\boldsymbol{\theta}' \sim q(\boldsymbol{\theta}'\mid\boldsymbol{\theta}_t)\) in 15D parameter space.</p>
+  <div class="svgfig" data-figure="mcmc-step1"></div>
+</div>
+<div class="step">
+  <p class="recipe-step"><b>2. Accept / Reject</b> via Metropolis–Hastings ratio \(\alpha = \min\!\big(1,\, \frac{\mathcal{L}(\boldsymbol{\theta}')\pi(\boldsymbol{\theta}')\,q(\boldsymbol{\theta}_t\mid\boldsymbol{\theta}')}{\mathcal{L}(\boldsymbol{\theta}_t)\pi(\boldsymbol{\theta}_t)\,q(\boldsymbol{\theta}'\mid\boldsymbol{\theta}_t)}\big)\).</p>
+  <div class="svgfig" data-figure="mcmc-step2"></div>
+</div>
+<div class="step">
+  <p class="recipe-step"><b>3. Parallel Tempering</b> swaps states across heated chains \(p_\beta \propto \mathcal{L}^\beta \pi\) (\(\beta \in [0, 1]\)) to cross multimodal valleys.</p>
+  <div class="svgfig" data-figure="mcmc-step3"></div>
+</div>
+<div class="step">
+  <p class="recipe-step"><b>4. Diagnostics &amp; Mixing:</b> Discard burn-in; thin by autocorrelation time \(\tau_{\mathrm{int}}\) so \(N_{\mathrm{eff}} = N / \tau_{\mathrm{int}} \gg 10^3\).</p>
+  <div class="svgfig" data-figure="mcmc-step4"></div>
+</div>
+</div>
+<p class="step aside"><b>Why vanilla MCMC struggles on GW data:</b> Narrow curved bananas (\(q\text{–}\chi_{\mathrm{eff}}\)) crush isotropic proposals; disconnected sky-reflection modes trap cold chains without physics-informed jump proposals (differential evolution, sky-ring jumps, Fisher-scaled covariance); and computing the Bayesian evidence \(Z\) requires expensive thermodynamic integration across many temperature ladders.</p>
+</section>

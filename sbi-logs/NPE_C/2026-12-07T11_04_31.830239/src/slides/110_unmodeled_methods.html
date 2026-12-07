@@ -1,0 +1,24 @@
+<section class="slide tslide wide" id="unmodeled-methods" data-title="IV. Unmodeled, Wavelet & Cross-Correlation Methods">
+<div class="act-kicker">IV · Standard Detection &amp; Signal-Processing Techniques</div>
+<h2>When you don't have a template: wavelets &amp; cross-correlation</h2>
+<div class="svgfig wide" data-figure="tf-and-xcorr"></div>
+<p class="fig-cite">Left: Constant-\(Q\) time-frequency tiling &amp; excess-power chirp track (cf. Chatterji et al., <i>CQG</i> 21, S1809, 2004; Cornish 2020 WDM wavelets, <i>PRD</i> 102, 124038). Right: Exact Hellings–Downs quadrupolar overlap curve \(\Gamma(\theta_{ab})\) with representative binned PTA correlations (modeled after Agazie et al. / NANOGrav 15-yr, <i>ApJL</i> 951, L8, 2023, <a href="https://arxiv.org/abs/2306.16213" target="_blank" rel="noopener">arXiv:2306.16213</a>; EPTA+InPTA, <i>A&amp;A</i> 678, A50, 2023).</p>
+<div class="three-col step">
+<div class="card accent-blue">
+  <h3><span class="badge">1.</span> Time-Frequency Excess Power</h3>
+  <p>Project whitened strain onto localized time-frequency tiles: <b>Q-transform</b> (Omega scan, Chatterji et al. 2004), Wilson–Daubechies–Meyer (<b>WDM</b>) orthogonal wavelets (Cornish 2020), and coherent multi-detector <b><code>cWB</code></b> (Klimenko et al. 2005–2016).</p>
+  <p><em>Milestone:</em> <code>cWB</code> spotted GW150914 in <b>3 minutes</b> with zero binary-black-hole assumptions!</p>
+</div>
+<div class="card accent-brown">
+  <h3><span class="badge">2.</span> Trans-Dimensional Wavelets (<code>BayesWave</code>)</h3>
+  <p>Model signals and glitches as sums of \(N_w\) sine-Gaussian wavelets via <b>Reversible-Jump MCMC</b> (Cornish &amp; Littenberg 2015; Cornish et al. 2021): the number of wavelets \(N_w\) is itself inferred.</p>
+  <p>Compares Bayesian evidence for a <b>coherent signal</b> \(\mathcal{H}_S\) across detectors vs. independent <b>incoherent glitches</b> \(\mathcal{H}_G\) — famous for cleaning the GW170817 glitch.</p>
+</div>
+<div class="card accent-mag">
+  <h3><span class="badge">3.</span> Cross-Correlation (SGWB &amp; PTAs)</h3>
+  <p>For a persistent stochastic background buried deep below local noise, correlate pairs of detectors or millisecond pulsars (Allen &amp; Romano 1999):</p>
+  <p>\(\langle \tilde{d}_1^*(f)\tilde{d}_2(f)\rangle \propto \gamma_{12}(f)\,S_h(f)\)</p>
+  <p>Local noise cancels; common GWs follow the quadrupolar <b>Hellings–Downs</b> curve \(\Gamma(\theta_{ab})\) (Hellings &amp; Downs 1983).</p>
+</div>
+</div>
+</section>

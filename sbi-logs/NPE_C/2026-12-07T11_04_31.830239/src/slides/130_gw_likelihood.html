@@ -1,0 +1,23 @@
+<section class="slide tslide" id="gw-likelihood" data-title="V. The Gravitational-Wave Likelihood">
+<div class="act-kicker">V · Why Everything Ends in Inference &amp; the Inverse Problem</div>
+<h2>The standard GW likelihood — and its four fragile assumptions</h2>
+<p>Assuming additive, stationary, Gaussian noise \(n_k = d_k - h_k(\boldsymbol{\theta})\) that is independent across \(K\) interferometers (Whittle 1953; Finn 1992; Thrane &amp; Talbot 2019):</p>
+<div class="result">
+\[ \ln \mathcal{L}(\mathbf{d} \mid \boldsymbol{\theta}) \;=\; -\frac{1}{2}\sum_{k=1}^{K} \Big\langle d_k - h_k(\boldsymbol{\theta}) \,\Big|\, d_k - h_k(\boldsymbol{\theta}) \Big\rangle_k \;-\; \frac{1}{2}\sum_{k=1}^{K}\sum_{j} \ln\!\left(\frac{\pi T}{2}\,S_{n,k}(f_j)\right) \]
+</div>
+<div class="step">
+<p>Expanding the inner product for fixed \(S_{n,k}(f)\) separates the data-dependent <b>matched-filter overlap</b> from the <b>optimal-SNR template norm</b>:</p>
+\[ \ln \mathcal{L}(\mathbf{d} \mid \boldsymbol{\theta}) \;=\; \sum_{k=1}^{K} \Big[\,\class{eq-blue}{\langle d_k \mid h_k(\boldsymbol{\theta})\rangle_k} \;-\; \tfrac{1}{2}\,\class{eq-red}{\langle h_k(\boldsymbol{\theta}) \mid h_k(\boldsymbol{\theta})\rangle_k}\,\Big] \;+\; \text{const} \]
+</div>
+<details class="derivation step">
+<summary>Derivation: discrete frequency-domain Whittle likelihood</summary>
+<div>
+<p>Over a segment of length \(T\) with frequency spacing \(\Delta f = 1/T\), each positive frequency bin \(f_j = j\Delta f\) has independent real and imaginary Fourier noise components \(\operatorname{Re}\tilde{n}_j,\, \operatorname{Im}\tilde{n}_j \sim \mathcal{N}\!\big(0,\, \tfrac{T}{4} S_n(f_j)\big)\). Multiplying the independent complex-Gaussian densities over \(j = j_{\min}\dots j_{\max}\) gives:</p>
+\[ \ln p(\tilde{\mathbf{d}}\mid\boldsymbol{\theta}) = -\sum_{j} \left[\frac{2\,\big|\tilde{d}(f_j) - \tilde{h}(f_j;\boldsymbol{\theta})\big|^2}{T\,S_n(f_j)} + \ln\!\left(\frac{\pi T}{2}\,S_n(f_j)\right)\right] \]
+<p>Using \(\Delta f = 1/T\) turns the first term into \(-\tfrac{1}{2}\cdot 4\Delta f\sum_j |\tilde{d}_j - \tilde{h}_j|^2 / S_n(f_j) \to -\tfrac{1}{2}\langle d - h \mid d - h\rangle\). Crucially, if \(S_n(f)\) is <em>also inferred</em> (as in <code>BayesLine</code>), the \(\ln S_n(f_j)\) determinant term cannot be dropped! See <a href="#appendix-whittle">Appendix A</a>.</p>
+</div>
+</details>
+<div class="callout step">
+<b>Watch the four hidden assumptions baked into this equation:</b> (1) Stationary, perfectly known \(S_n(f)\); (2) Strictly Gaussian noise (no glitches!); (3) Zero waveform modeling error; (4) One isolated signal per segment. <em>Every modern frontier — from <code>BayesWave</code> to Simulation-Based Inference — is born where one of these four assumptions cracks.</em>
+</div>
+</section>

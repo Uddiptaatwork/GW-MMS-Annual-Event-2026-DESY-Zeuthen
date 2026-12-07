@@ -1,0 +1,84 @@
+<section class="slide" id="sbi-explorer" data-title="Lab 3b: GW SBI, DINGO-IS, PPC & Live SBC">
+<div id="sbi-app">
+<header class="band"><div class="wrap">
+<div class="act-kicker">Interactive Instrument III-B · GW Simulation-Based Inference &amp; Calibration</div>
+<h1>GW SBI Lab: ABC, Amortized NPE, DINGO-IS, PPC &amp; Live SBC</h1>
+<p class="lede">Compare classical likelihoods against Simulation-Based Inference on the GW \((d_L, \cos\iota)\) inverse problem. Switch between <b>Stationary Gaussian Noise</b> and <b>Non-Gaussian Glitch Misspecification</b>, click <b>Observe New GW Event</b> to feel amortization in action, and inspect the live 150-event SBC coverage PP-plot.<span class="fn">Under <b>Stationary Gaussian Noise</b>, the analytic Whittle likelihood is exact, so <code>DINGO-IS</code> reweighting repairs an imperfect NPE flow to asymptotically exact coverage. Under <b>Glitch / Non-Stationary Noise</b>, an unmodeled transient biases the textbook Gaussian likelihood away from truth, whereas an SBI simulator that includes realistic glitches stays calibrated!</span></p>
+<details class="lookout" open>
+<summary>Things to look out for</summary>
+<ol>
+<li>Start in <b>Rejection ABC</b> and lower the tolerance \(\epsilon\) from \(0.6\) down to \(0.05\). Watch the posterior sharpen — and watch the acceptance rate collapse!<span class="step lookout-answer"><span class="lookout-arrow">→</span> As \(\epsilon \to 0\), ABC converges to the true posterior, but \(&gt;99\%\) of simulations are thrown away! In 15D GW parameter space, naive ABC is computationally impossible.</span></li>
+<li>Switch to <b>Amortized NPE</b> at low training budget (\(N_{\mathrm{train}} = 300\)) and check the bottom-right <b>SBC PP-plot</b>; then raise \(N_{\mathrm{train}}\) to \(20{,}000\) and click <b>Observe New GW Event</b> several times.<span class="step lookout-answer"><span class="lookout-arrow">→</span> Under-trained NPE shows an S-curve / bias in the PP-plot (miscalibrated!). Well-trained NPE hugs the diagonal and produces a fresh 2D posterior in \(&lt; 1\ \mathrm{ms}\) per new event — beating MCMC on total simulator calls once \(N_{\mathrm{events}}\) passes the break-even point!</span></li>
+<li>Switch to <b>NPE + Importance Sampling (DINGO-IS)</b> at moderate \(N_{\mathrm{train}} = 1000\). Watch how exact likelihood reweighting snaps the slightly miscalibrated neural proposal right onto the true posterior and reports live sample efficiency \(\epsilon_{\mathrm{eff}} = N_{\mathrm{eff}}/N\).<span class="step lookout-answer"><span class="lookout-arrow">→</span> Importance sampling combines the best of both worlds: neural speed + exact asymptotic guarantees, plus an automatic alarm whenever \(\epsilon_{\mathrm{eff}}\) drops!</span></li>
+<li>Now toggle <b>Noise Physics \(\to\) Glitch / Misspecified</b>! Compare the dashed red Gaussian Whittle likelihood against SBI trained on glitchy simulations.<span class="step lookout-answer"><span class="lookout-arrow">→</span> Just like <code>saqqara</code> on LISA transients, the misspecified Gaussian likelihood shifts confidently off the true star \(\star\) (and fails SBC!), while implicit-likelihood SBI remains calibrated around ground truth!</span></li>
+</ol>
+</details>
+</div></header>
+<section class="band ctl pinned"><div class="wrap">
+<div class="groups">
+<fieldset><legend>SBI Method &amp; Noise Physics</legend>
+  <div class="row" style="margin-top:0">
+    <span class="seg" id="sbi-method">
+      <button type="button" data-m="abc" aria-pressed="false">Rejection ABC</button>
+      <button type="button" data-m="npe" aria-pressed="true">Amortized NPE</button>
+      <button type="button" data-m="is" aria-pressed="false">DINGO-IS</button>
+    </span>
+  </div>
+  <div class="row">
+    <span class="seg" id="sbi-noise">
+      <button type="button" data-n="gauss" aria-pressed="true">Gaussian Noise</button>
+      <button type="button" data-n="glitch" aria-pressed="false">Glitch / Misspecified</button>
+    </span>
+  </div>
+</fieldset>
+<fieldset><legend>Hyperparameters</legend>
+  <div id="sbi-g-params"></div>
+</fieldset>
+<fieldset><legend>Amortization Live Test</legend>
+  <div class="row" style="margin-top:0">
+    <button class="ghost primary" id="sbi-new-event" type="button">⚡ Observe New GW Event</button>
+    <button class="ghost" id="sbi-reset-ev" type="button">Reset count</button>
+  </div>
+  <div class="row">
+    <span id="sbi-ev-status" style="font-size:15px;color:var(--ink)">Events analyzed: <b>1</b> · Latency: <b>0.8 ms</b></span>
+  </div>
+</fieldset>
+</div>
+</div></section>
+<section class="band ctl ctl-eq"><div class="wrap">
+<div class="model" id="sbi-eq">
+\[ \text{NPE: } q_\phi(\boldsymbol{\theta}\mid \mathbf{x}) \approx p(\boldsymbol{\theta}\mid\mathbf{x}), \qquad \text{DINGO-IS: } w_i = \frac{\mathcal{L}(\mathbf{x}\mid\boldsymbol{\theta}_i)\,\pi(\boldsymbol{\theta}_i)}{q_\phi(\boldsymbol{\theta}_i\mid\mathbf{x})}, \qquad \epsilon_{\mathrm{eff}} = \frac{N_{\mathrm{eff}}}{N} = \frac{(\sum_i w_i)^2}{N \sum_i w_i^2} \]
+</div>
+</div></section>
+<main class="band"><div class="wrap panels" data-layout="sbi-lab" data-columns="1.15 1.15">
+<div class="col">
+  <figure>
+    <figcaption><b id="sbi-pcap">Inferred Posterior \((d_L, \cos\iota)\)</b> <span class="lg"><i class="ln k"></i><b>true posterior</b><i class="ln t"></i><b>Gaussian \(\mathcal{L}\)</b><i class="dot-lg" style="background:var(--mag)"></i><b>SBI samples</b></span></figcaption>
+    <div class="fig" id="sbi-fPost"><canvas id="sbi-cPost"></canvas></div>
+    <p class="readout-bar" id="sbi-rdPost"></p>
+  </figure>
+  <figure>
+    <figcaption>
+      <b id="sbi-ccap">Amortization &amp; Efficiency Scaling</b>
+      <span class="seg" id="sbi-p2mode" style="margin-right:74px"><button type="button" data-p2="cost" aria-pressed="true">Cost / Weights</button><button type="button" data-p2="ppc" aria-pressed="false">Waveform PPC</button></span>
+    </figcaption>
+    <div class="fig" id="sbi-fCost"><canvas id="sbi-cCost"></canvas></div>
+    <p class="note" id="sbi-cnote">Log–log cost comparison: Classical MCMC/NS vs. Sequential TMNRE (<code>peregrine</code>) vs. Amortized NPE (<code>DINGO</code>).</p>
+  </figure>
+</div>
+<div class="col">
+  <figure>
+    <figcaption><b>2D Empirical HPD Coverage PP-Plot</b> <span>150 unseen test events · shaded = 95% binomial band</span></figcaption>
+    <div class="fig" id="sbi-fSBC"><canvas id="sbi-cSBC"></canvas></div>
+    <p class="readout-bar" id="sbi-rdSBC"></p>
+  </figure>
+  <figure>
+    <figcaption><b>1D SBC PIT Rank Histogram (\(d_L\))</b> <span>flat = calibrated · \(\cup\) = overconfident · \(\cap\) = conservative · tilt = biased</span></figcaption>
+    <div class="fig" id="sbi-fPIT"><canvas id="sbi-cPIT"></canvas></div>
+    <p class="readout-bar" id="sbi-rdPIT"></p>
+  </figure>
+</div>
+</div></main>
+<footer class="band"><div class="wrap foot">Inspired by Cranmer et al. (2020), Dax et al. (2021, 2023 <code>DINGO-IS</code>), Bhardwaj et al. (2023 <code>peregrine</code>), Alvey et al. (2024 <code>saqqara</code>), and Talts et al. (2018 SBC).</div></footer>
+</div>
+</section>

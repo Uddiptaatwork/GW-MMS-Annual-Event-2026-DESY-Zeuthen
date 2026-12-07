@@ -1,0 +1,84 @@
+<section class="slide" id="inference-explorer" data-title="Lab 2: Fisher vs. MCMC vs. Nested Sampling">
+<div id="inf-app">
+<header class="band"><div class="wrap">
+<div class="act-kicker">Interactive Instrument II · Classical Bayesian Inference</div>
+<h1>Solving the GW inverse problem: Fisher vs. MCMC vs. Nested Sampling</h1>
+<p class="lede">Explore curved and multimodal GW posteriors live. Compare the local Gaussian Fisher matrix against the exact Bayesian posterior, run real Metropolis–Hastings MCMC and Nested Sampling live in your browser, and see how a <b>multi-messenger EM prior</b> shatters the \(d_L\text{–}\cos\iota\) degeneracy.<span class="fn">Every posterior here is computed from an exact physical 2D GW likelihood: (1) \((2,2)\)-mode polarization amplitudes \(A_+ = \frac{1+\cos^2\iota}{2 d_L}\), \(A_\times = \frac{\cos\iota}{d_L}\) with optional \(h_{33}\) higher-mode amplitude \(\propto \sin\iota\,(1+\cos^2\iota)/d_L\) and optional EM counterpart prior on \(d_L\) or \(\iota\); (2) 1.5PN inspiral phasing degeneracy in \((q, \chi_{\mathrm{eff}})\); (3) bimodal sky-reflection / phase-flip posterior.</span></p>
+<details class="lookout" open>
+<summary>Things to look out for</summary>
+<ol>
+<li>In <b>Distance vs. Inclination</b>, start at SNR \(\rho = 12\) with <b>Show Fisher ellipse</b> on. Now raise \(\rho\) to \(35\). When does Fisher work, and when does it fail?<span class="step lookout-answer"><span class="lookout-arrow">→</span> At \(\rho = 12\) the exact posterior forms a curved banana hugging the physical wall \(|\cos\iota| \le 1\), while the Fisher ellipse spills into unphysical \(|\cos\iota| &gt; 1\) and misses the curvature (Vallisneri 2008). At \(\rho = 35\) the posterior shrinks enough to look locally Gaussian.</span></li>
+<li>Toggle <b>Add EM Counterpart Prior</b> (e.g. GW170817 host galaxy \(d_L\) or GRB jet \(\iota\)) or <b>Higher Mode \(h_{33}\)</b>.<span class="step lookout-answer"><span class="lookout-arrow">→</span> Fixing either distance (via host-galaxy redshift) or inclination (via jet afterglow / \(h_{33}\) harmonic) slices transversely across the banana, collapsing uncertainty in the partner parameter by an order of magnitude!</span></li>
+<li>Switch scenario to <b>Bimodal Sky / Reflection</b> and compare <b>Live MCMC</b> (small proposal step) vs. <b>Live Nested Sampling</b>.<span class="step lookout-answer"><span class="lookout-arrow">→</span> A standard Metropolis–Hastings chain started in one mode gets trapped and completely misses the second sky patch (unless you widen proposals or use Parallel Tempering), whereas Nested Sampling explores both islands simultaneously from the prior and recovers the exact evidence \(\ln Z\).</span></li>
+</ol>
+</details>
+</div></header>
+<section class="band ctl pinned"><div class="wrap">
+<div class="groups">
+<fieldset><legend>GW Inverse Problem</legend>
+  <div class="row" style="margin-top:0">
+    <span class="sel"><select id="inf-scenario" aria-label="GW inference scenario">
+      <option value="dl_iota">Distance d_L vs. Inclination cos ι</option>
+      <option value="q_chieff">Mass ratio q vs. Effective spin χ_eff</option>
+      <option value="bimodal">Bimodal Sky / Reflection Posterior</option>
+    </select></span>
+  </div>
+  <div id="inf-g-phys"></div>
+  <div class="row" id="inf-mm-row">
+    <label><input type="checkbox" id="inf-em"> Add EM Counterpart Prior</label>
+    <label><input type="checkbox" id="inf-hm"> Add Higher Mode \(h_{33}\)</label>
+  </div>
+</fieldset>
+<fieldset><legend>Inference Engine</legend>
+  <div class="row" style="margin-top:0">
+    <span class="seg" id="inf-engine">
+      <button type="button" data-eng="exact" aria-pressed="false">Exact + Fisher</button>
+      <button type="button" data-eng="mcmc" aria-pressed="true">Live MCMC</button>
+      <button type="button" data-eng="nested" aria-pressed="false">Nested Sampling</button>
+    </span>
+  </div>
+  <div id="inf-g-samp"></div>
+  <div class="row">
+    <button class="ghost primary" id="inf-run" type="button">▶ Run / Pause</button>
+    <button class="ghost" id="inf-step" type="button">+50 steps</button>
+    <button class="ghost" id="inf-reset" type="button">Reset</button>
+  </div>
+</fieldset>
+<fieldset><legend>Overlays</legend>
+  <div class="row" style="margin-top:0"><label><input type="checkbox" id="inf-fisher" checked> Show Fisher \(1\sigma, 2\sigma\) ellipse</label></div>
+  <div class="row"><label><input type="checkbox" id="inf-truth" checked> Show injected truth \(\star\)</label></div>
+  <div class="row"><label>Seed <input type="number" id="inf-seed" value="23" min="1" step="1"></label></div>
+</fieldset>
+</div>
+</div></section>
+<section class="band ctl ctl-eq"><div class="wrap">
+<div class="model" id="inf-eq">
+\[ \ln\mathcal{L}(\boldsymbol{\theta}) = -\tfrac{1}{2}\langle d - h(\boldsymbol{\theta})\mid d - h(\boldsymbol{\theta})\rangle, \qquad \Gamma_{ij} = \left\langle \partial_i h \mid \partial_j h \right\rangle_{\boldsymbol{\theta}_0}, \qquad Z = \int \mathcal{L}(\boldsymbol{\theta})\,\pi(\boldsymbol{\theta})\,d\boldsymbol{\theta} = \int_0^1 \mathcal{L}(X)\,dX \]
+</div>
+</div></section>
+<main class="band"><div class="wrap panels" data-layout="inf-lab" data-columns="1.35 1">
+<div class="col">
+  <figure>
+    <figcaption><b id="inf-2dcap">2D Posterior \(p(\theta_1, \theta_2 \mid d)\)</b> <span class="lg"><i class="sw sw1"></i><b>exact</b><i class="ln t"></i><b>Fisher \(1\sigma,2\sigma\)</b><i class="dot-lg" style="background:var(--mag)"></i><b>samples</b></span></figcaption>
+    <div class="fig" id="inf-f2D"><canvas id="inf-c2D"></canvas></div>
+    <p class="readout-bar" id="inf-rd"></p>
+  </figure>
+</div>
+<div class="col">
+  <figure>
+    <figcaption><b id="inf-m1cap">1D Marginal \(p(\theta_1 \mid d)\)</b> <span class="lg"><i class="ln k"></i><b>exact</b><i class="ln t"></i><b>Fisher</b><i class="sw sw2"></i><b>sampler</b></span></figcaption>
+    <div class="fig" id="inf-fM1"><canvas id="inf-cM1"></canvas></div>
+  </figure>
+  <figure>
+    <figcaption><b id="inf-m2cap">1D Marginal \(p(\theta_2 \mid d)\)</b></figcaption>
+    <div class="fig" id="inf-fM2"><canvas id="inf-cM2"></canvas></div>
+  </figure>
+  <figure>
+    <figcaption><b id="inf-dcap">Sampler Diagnostics</b> <span id="inf-dsub">trace / prior-volume compression</span></figcaption>
+    <div class="fig" id="inf-fDiag"><canvas id="inf-cDiag"></canvas></div>
+  </figure>
+</div>
+</div></main>
+<footer class="band"><div class="wrap foot">Exact grid integration on \(100\times 100\) mesh provides ground-truth contours, marginals, and \(\ln Z\) for direct comparison against live Metropolis–Hastings MCMC and Skilling Nested Sampling.</div></footer>
+</div>
+</section>

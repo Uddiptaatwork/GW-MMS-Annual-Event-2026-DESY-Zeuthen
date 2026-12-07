@@ -1,0 +1,25 @@
+<section class="slide tslide wide" id="sbi-in-gw" data-title="VII. SBI in Action for Gravitational Waves">
+<div class="act-kicker">VII · The Paradigm Shift: Simulation-Based Inference (SBI)</div>
+<h2>SBI in gravitational waves: from proof-of-concept to real-time science</h2>
+<div class="two-col asymm">
+<div>
+<ul>
+<li><b>The engineering breakthroughs that made GW SBI work on \(10^5\)-bin strain data:</b>
+  <ul>
+  <li><b>Physics-informed compression:</b> SVD / multibanding + learned embeddings compress raw interferometric spectra while conditioning on the real-time detector PSD \(S_n(f)\).</li>
+  <li><b>Symmetries (GNPE):</b> Group-Equivariant NPE handles coalescing arrival-time shifts across detectors cleanly without memorizing every millisecond offset (Dax et al. 2021b).</li>
+  </ul>
+</li>
+<li class="step"><b><code>DINGO</code> &amp; <code>DINGO-IS</code></b> (Dax et al. 2021 <i>PRL</i>, <a href="https://arxiv.org/abs/2106.12594" target="_blank" rel="noopener">2106.12594</a>; 2023 <i>PRL</i>, <a href="https://arxiv.org/abs/2210.05686" target="_blank" rel="noopener">2210.05686</a>): Full 15D precessing BBH posteriors on real GWTC events in <b>seconds</b>! Reweighting NPE proposals by the exact likelihood via <b>Importance Sampling (<code>DINGO-IS</code>)</b> delivers <b>asymptotically exact posteriors &amp; unbiased evidence \(Z\)</b> with built-in failure diagnostics!</li>
+<li class="step"><b><code>DINGO-BNS</code> &amp; <code>FMPE</code></b> (Wildberger et al. 2023; Dax et al. 2025 <i>Nature</i>, <a href="https://arxiv.org/abs/2407.09602" target="_blank" rel="noopener">2407.09602</a>): Combines heterodyning + Flow Matching to infer full BNS masses, sky maps, and tidal parameters \(\tilde{\Lambda}\) in <b>~1 second</b> — enabling <b>pre-merger</b> multi-messenger alerts!</li>
+<li class="step"><b><code>peregrine</code> (Sequential TMNRE)</b> (Bhardwaj, Alvey, Miller, Nissanke &amp; Weniger 2023/2024 <i>PRD</i>, <a href="https://arxiv.org/abs/2304.02035" target="_blank" rel="noopener">2304.02035</a>): Sequential targeted ratio estimation reconstructs full precessing <code>SEOBNRv4PHM</code> posteriors using only <b>~2% of the waveform evaluations</b> of <code>dynesty</code> — and extends natively to overlapping signals &amp; non-Gaussian noise (cf. <code>saqqara</code>, Alvey et al. 2024).</li>
+</ul>
+</div>
+<div>
+<figure class="paper-fig tall">
+  <img src="figures/dingo_fig3.png" alt="DINGO neural posterior estimation vs LALInference MCMC on 8 real GWTC-1 binary black hole mergers">
+  <figcaption><b>Real LIGO–Virgo data in seconds:</b> 90% credible regions in \((m_1, m_2)\) (top) and Mollweide sky localization (bottom) for 8 real GWTC-1 BBH mergers. <b><code>DINGO</code> NPE</b> (colored dashed, seconds/event) matches <b><code>LALInference</code> MCMC</b> (gray solid, hours–days/event) to high precision. <span class="cite">Figure 3 from Dax, Green, Gair, Macke, Buonanno &amp; Schölkopf (2021), PRL 127, 241103 (<a href="https://arxiv.org/abs/2106.12594" target="_blank" rel="noopener">arXiv:2106.12594</a>).</span></figcaption>
+</figure>
+</div>
+</div>
+</section>

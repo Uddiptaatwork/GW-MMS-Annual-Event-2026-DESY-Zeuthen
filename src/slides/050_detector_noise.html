@@ -1,0 +1,14 @@
+<section class="slide tslide wide" id="detector-noise" data-title="II. Anatomy of Interferometer Noise">
+<div class="act-kicker">II · From Interferometer Photons to Scientific Conclusions</div>
+<h2>Detector noise: colored, non-stationary, and glitchy</h2>
+<div class="svgfig wide" data-figure="noise-anatomy"></div>
+<p class="fig-cite">Left: Advanced LIGO noise budget &amp; spectral lines modeled after Abbott et al. (<i>CQG</i> 37, 055002, 2020; <a href="https://arxiv.org/abs/1908.11170" target="_blank" rel="noopener">arXiv:1908.11170</a>). Right: Time-frequency Q-scan morphology contrasting a binary chirp with a blip glitch and scattered-light arch (cf. Davis et al., <i>CQG</i> 38, 135014, 2021).</p>
+<ul>
+<li class="step"><b>Not white:</b> Seismic noise climbs steeply below \(20\ \mathrm{Hz}\) (\(\propto f^{-4}\)), coating &amp; suspension thermal noise sets the mid-band bowl (\(40\text{–}250\ \mathrm{Hz}\)), and quantum shot noise rises above \(300\ \mathrm{Hz}\) (\(\propto f\)) — punctuated by narrow mechanical/electrical spectral lines (50/60 Hz mains, violin modes, calibration lines).</li>
+<li class="step"><b>Not stationary &amp; not Gaussian:</b> PSDs drift on minutes-to-hours timescales (microseisms, anthropogenic noise), and loud transient <b>glitches</b> (blips, Koi fish, scattered light) occur \(\sim 1\text{ min}^{-1}\) — non-Gaussian tails that dominate false alarms.</li>
+<li class="step"><b>History of noise modeling:</b> Off-source <b>Welch</b> (1967) median periodograms \(\longrightarrow\) on-source trans-dimensional <b><code>BayesLine</code></b> (cubic splines + Lorentzian lines, Littenberg &amp; Cornish 2015) + <b><code>BayesWave</code></b> joint signal/glitch wavelets \(\longrightarrow\) ML glitch taxonomy (<b><code>Gravity Spy</code></b>, Zevin et al. 2017) &amp; implicit noise learning in SBI.</li>
+</ul>
+<div class="callout mm step">
+<b>Multi-messenger parallel:</b> Every rare-event astrophysics instrument breaks the textbook i.i.d. Gaussian noise assumption — atmospheric muons in IceCube, diffuse Galactic foregrounds in Fermi/CTAO, satellite trails &amp; cosmic rays in Rubin/ZTF. Data characterization and background modeling are always half the inference battle.
+</div>
+</section>

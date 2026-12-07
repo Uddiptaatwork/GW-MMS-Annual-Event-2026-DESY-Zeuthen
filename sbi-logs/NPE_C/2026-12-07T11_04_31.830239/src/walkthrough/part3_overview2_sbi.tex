@@ -1,0 +1,210 @@
+% ==================== OVERVIEW II (PART B): SLIDES 21-30 ====================
+\section{Overview II (Part B): Simulation-Based Inference (Slides 21--30)}
+\markboth{Overview II: Simulation-Based Inference (Slides 21--30)}{Overview II: Simulation-Based Inference (Slides 21--30)}
+
+% ---------- SLIDE 21 ----------
+\slidehead{21}{VII. Why Classical Likelihoods Hit a Wall}{why-sbi}{4 min $\cdot$ Cumul.~0:39.5}{2 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Make crystal clear that TWO independent walls drive us to SBI — and even with infinitely fast computers, Wall 2 (misspecified/intractable likelihoods) still forces us beyond analytic Whittle likelihoods.
+\end{takeaway}
+
+\openbeat Wall 1 card (Amortization \& Latency Wall) and the real embedded paper figure \code{fig\_saqqara\_corner.png} (Alvey, Bhardwaj, Domcke, Pieroni \& Weniger 2024, \textit{PRD} 109, 083008, \code{arXiv:2309.07954}) are visible.
+
+\textbf{What to say:} ``We just saw how fast accelerated likelihoods can be. So why do we need Simulation-Based Inference at all? Because GW and multi-messenger physics are crashing into \textbf{two distinct walls}:''
+\begin{itemize}
+  \item \textbf{Wall 1 (already on screen) — The Amortization \& Latency Wall:} ``Every MCMC or Nested Sampling run starts completely from scratch ($10^6\text{--}10^8$ likelihood calls). For a binary neutron star merger, optical and gamma-ray telescopes need full 15D+ posteriors (distance, inclination, $\tilde{\Lambda}$, sky map) in \textbf{seconds} — even \emph{pre-merger}! And Einstein Telescope, Cosmic Explorer, and LISA will flood us with $\sim 10^5$ overlapping signals per year.''
+  \item \click{1} \textit{Wall 2 card (Intractable / Misspecified Likelihood Wall) appears.} \gesture{Point directly to the \code{saqqara} corner plot!} ``Even if GPUs became a million times faster tomorrow, \textbf{Wall 2 still breaks classical PE}. Remember Slide 13's four fragile assumptions? Look at this result from our \code{saqqara} paper on LISA stochastic backgrounds: when realistic non-stationary transients or data gaps enter LISA, a standard stationary-Gaussian MCMC produces a tight, confident posterior — that is \textbf{biased by more than $5\sigma$}! Meanwhile, \code{saqqara} (TMNRE trained on realistic simulations) recovers the true parameters completely unbiased!''
+  \item \click{2} \textit{Key realization box appears.} ``Here is the liberating insight of SBI: \textbf{we can almost always simulate forward} $\mathbf{x} \sim p(\mathbf{x}\mid\boldsymbol{\theta})$ (even injecting waveforms straight into real glitchy detector noise!), even when we can never write down an exact closed-form likelihood $p(\mathbf{x}\mid\boldsymbol{\theta})$!''
+\end{itemize}
+\transition{How do you perform rigorous Bayesian inference when you only have a forward simulator? That idea is 40 years old — and went through a neural revolution in the last decade.}
+
+% ---------- SLIDE 22 ----------
+\slidehead{22}{VII. History of SBI: ABC to Neural SBI}{sbi-history}{3.5 min $\cdot$ Cumul.~0:43}{2 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Trace SBI from 1984 Rejection ABC (and its fatal curse of dimensionality) to modern deep neural density \& ratio estimators (Cranmer, Brehmer \& Louppe 2020).
+\end{takeaway}
+
+\openbeat The 1984--2000s Rejection ABC history card and the real embedded paper figure \code{cbl\_taxonomy.png} (Cranmer, Brehmer \& Louppe 2020, \textit{PNAS} 117, 30055, \code{arXiv:1911.01429}) are visible.
+
+\textbf{What to say:} ``Simulation-Based Inference is not a fad invented yesterday. Donald Rubin sketched Approximate Bayesian Computation (ABC) in 1984, and astronomers used it for galaxy clustering and supernovae throughout the 2000s. Rejection ABC is disarmingly simple: draw $\boldsymbol{\theta}_i \sim p(\boldsymbol{\theta})$, simulate $\mathbf{x}_i \sim p(\mathbf{x}\mid\boldsymbol{\theta}_i)$, and keep $\boldsymbol{\theta}_i$ only if $\|s(\mathbf{x}_i) - s(\mathbf{x}_{\mathrm{obs}})\| < \epsilon$. The killer? The \textbf{curse of dimensionality}: in high dimensions, 99.99\% of your expensive simulations get thrown straight in the trash!''
+
+\begin{itemize}
+  \item \click{1} \textit{2016--2020 Neural SBI Revolution bullet appears.} \gesture{Point to the Cranmer, Brehmer \& Louppe (2020) taxonomy diagram.} ``Between 2016 and 2020 (Papamakarios \& Murray, Lueckmann, Greenberg, Hermans, Cranmer, Brehmer \& Louppe), a breakthrough changed everything: \emph{every rejected simulation still teaches you about the joint distribution $p(\boldsymbol{\theta},\mathbf{x})$!} Instead of throwing away 99.9\% of draws, feed \emph{all} simulated pairs $(\boldsymbol{\theta}_i, \mathbf{x}_i)$ to train a smooth neural density or ratio estimator.''
+  \item \click{2} \textit{Two key gains bullet appears.} ``That unlocked two massive upgrades: (1) end-to-end learned compression $T_\psi(\mathbf{x})$ replacing hand-crafted ABC summary statistics, and (2) \textbf{amortization} — paying the simulation cost upfront so every future event is inferred in milliseconds!''
+\end{itemize}
+\transition{Now pause right here — this next slide is the single most important conceptual slide of the entire second half of the lecture.}
+
+% ---------- SLIDE 23 ----------
+\slidehead{23}{VII. Bayes' Theorem Remains Paramount in SBI}{sbi-bayes-theorem}{4.5 min $\cdot$ Cumul.~0:47.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Demolish the misconception that SBI is ``black-box ML replacing Bayes' theorem'': every neural SBI method simply uses simulations to learn a different exact piece of Bayes' theorem.
+\end{takeaway}
+
+\openbeat The lead paragraph and the large color-coded master Bayes' theorem equation sit cleanly at the top:
+\[ \underbrace{\color{redacc}p(\boldsymbol{\theta} \mid \mathbf{x})}_{\substack{\textbf{NPE / FMPE}\\\text{learns } q_\phi(\boldsymbol{\theta}\mid\mathbf{x})}} \;=\; \frac{\overbrace{\color{blueacc}p(\mathbf{x} \mid \boldsymbol{\theta})}^{\substack{\textbf{NLE}\\\text{learns } q_\phi(\mathbf{x}\mid\boldsymbol{\theta})}}\; p(\boldsymbol{\theta})}{p(\mathbf{x})} \;=\; \underbrace{\color{greenacc}\frac{p(\mathbf{x} \mid \boldsymbol{\theta})}{p(\mathbf{x})}}_{\substack{\textbf{NRE / TMNRE}\\\text{learns } r_\omega(\boldsymbol{\theta},\mathbf{x})}}\; p(\boldsymbol{\theta}) \]
+
+\textbf{What to say:} ``If you remember only ONE slide from this entire afternoon, make it this one. Referees and skeptics often dismiss neural SBI as `black-box machine learning replacing Bayesian statistics.' That is completely backwards! \textbf{Bayes' theorem remains the exact mathematical law solving the inverse problem.} All three neural SBI families simply use simulated pairs $(\boldsymbol{\theta}, \mathbf{x}) \sim p(\boldsymbol{\theta})\,p(\mathbf{x}\mid\boldsymbol{\theta})$ to approximate a different colored piece of this exact same equation:''
+
+\begin{itemize}
+  \item \click{1} \textit{Custom SVG diagram (\code{sbi-bayes-map}) appears.} \gesture{Trace the three branches top-to-bottom from the Forward Simulator box into the three colored factors.} ``Follow the arrows from the simulator: you generate training pairs $(\boldsymbol{\theta}, \mathbf{x})$ once, and then choose which piece of Bayes' theorem your network learns.''
+  \item \click{2} \textit{Three color-coded summary cards (NPE / NLE / NRE) appear.}
+  \begin{itemize}
+    \item \textbf{\color{redacc}NPE / FMPE (Red — Left-hand side):} ``Learns the posterior $q_\phi(\boldsymbol{\theta}\mid\mathbf{x}) \approx p(\boldsymbol{\theta}\mid\mathbf{x})$ directly. Where did Bayes' rule go? It is baked implicitly into the joint training distribution $p(\boldsymbol{\theta},\mathbf{x}) = p(\mathbf{x}\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})$! Fastest at test time (milliseconds), tied to the training prior.''
+    \item \textbf{\color{blueacc}NLE (Blue — Likelihood factor):} ``Learns only the forward likelihood $q_\phi(\mathbf{x}\mid\boldsymbol{\theta}) \approx p(\mathbf{x}\mid\boldsymbol{\theta})$, then applies \textbf{Bayes' theorem explicitly} at inference time: $p(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}}) \propto q_\phi(\mathbf{x}_{\mathrm{obs}}\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})$. Superpower: swap priors or multiply multi-messenger likelihoods with \emph{zero retraining}!''
+    \item \textbf{\color{greenacc}NRE / TMNRE (Green — Likelihood-to-Evidence Ratio):} ``Learns $r_\omega(\boldsymbol{\theta},\mathbf{x}) \approx p(\mathbf{x}\mid\boldsymbol{\theta})/p(\mathbf{x})$ via binary classification, then multiplies explicitly by $p(\boldsymbol{\theta})$ via Bayes' rule! Superpower: learns low-dimensional \emph{marginal} posteriors directly — effortlessly marginalizing over dozens of nuisance parameters — and supports sequential prior truncation (\code{peregrine}, \code{saqqara}).''
+  \end{itemize}
+  \item \click{3} \textit{Unifying multi-messenger callout appears.}
+\end{itemize}
+
+\begin{mmbridge}
+\textbf{Unifying theme of DESY MMS:} Whether you evaluate an analytic Whittle likelihood (\code{Bilby}), a Poisson likelihood (IceCube / Fermi / \code{Gammapy}), or a neural surrogate (\code{DINGO}, \code{peregrine}, \code{saqqara}), solving the inverse problem \emph{always} means computing the Bayesian posterior $p(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}})$.
+\end{mmbridge}
+\transition{Let's write down the three exact loss functions that mathematically guarantee each neural network converges to its exact factor of Bayes' theorem.}
+
+% ---------- SLIDE 24 ----------
+\slidehead{24}{VII. The Neural SBI Trinity: NPE, NLE, NRE}{sbi-methods}{4 min $\cdot$ Cumul.~0:51.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Show the exact proper scoring rules for NPE, NLE, and NRE — proving mathematically why each global minimum is exact Bayes — and contrast Amortized vs.~Sequential/Truncated (TMNRE).
+\end{takeaway}
+
+\openbeat The embedded pipeline schematic (\code{fig\_sbi\_pipeline2.png}) and Card 1 (**NPE \& FMPE** loss: $\mathcal{L}_{\mathrm{NPE}}(\phi) = -\mathbb{E}_{p(\boldsymbol{\theta},\mathbf{x})}[\ln q_\phi(\boldsymbol{\theta}\mid\mathbf{x})]$) are visible.
+
+\textbf{What to say:} ``There is zero heuristic guesswork in how we train these networks — each optimizes a strictly proper scoring rule:''
+\begin{itemize}
+  \item \textbf{1. NPE \& FMPE (on screen):} ``Minimize negative log-likelihood over simulated pairs using a conditional Normalizing Flow (invertible triangular Jacobians, exact density!) or continuous Flow Matching (FMPE — continuous ODE velocity fields powering \code{DINGO-BNS}!).''
+  \item \click{1} \textit{2. NLE card appears:} $\mathcal{L}_{\mathrm{NLE}}(\phi) = -\mathbb{E}_{p(\boldsymbol{\theta},\mathbf{x})}[\ln q_\phi(\mathbf{x}\mid\boldsymbol{\theta})]$. ``Identical math, flipped direction — learn the density of data $\mathbf{x}$ given parameters $\boldsymbol{\theta}$, then plug into Bayes' theorem with MCMC or Nested Sampling at test time.''
+  \item \click{2} \textit{3. NRE \& TMNRE card appears:} $\mathcal{L}_{\mathrm{NRE}}(\phi) = -\frac{1}{2}\mathbb{E}_{p(\boldsymbol{\theta},\mathbf{x})}[\ln d_\phi] - \frac{1}{2}\mathbb{E}_{p(\boldsymbol{\theta})p(\mathbf{x})}[\ln(1-d_\phi)]$. ``My favorite trick in modern statistics: train a simple binary classifier to tell \emph{paired} simulations $(\boldsymbol{\theta},\mathbf{x}) \sim p(\boldsymbol{\theta},\mathbf{x})$ apart from \emph{shuffled} marginal pairs $(\boldsymbol{\theta},\mathbf{x}') \sim p(\boldsymbol{\theta})p(\mathbf{x})$! By calculus of variations, the optimal classifier's odds ratio is \emph{provably} the exact likelihood-to-evidence ratio: $r^* = d^*/(1-d^*) = p(\boldsymbol{\theta},\mathbf{x})/[p(\boldsymbol{\theta})p(\mathbf{x})] = p(\mathbf{x}\mid\boldsymbol{\theta})/p(\mathbf{x})$!''
+  \item \click{3} \textit{Collapsible KL-divergence proof appears.} (Mention that students can click open the 3-line proof showing $\mathcal{L}_{\mathrm{NPE}} = \mathbb{E}_{p(\mathbf{x})}[\mathrm{KL}(p(\boldsymbol{\theta}\mid\mathbf{x}) \| q_\phi(\boldsymbol{\theta}\mid\mathbf{x}))] + \mathrm{const}$ — zero iff $q_\phi = p$! Also briefly contrast \textbf{Amortized} vs.~\textbf{Sequential/Truncated TMNRE}: shrink the prior box over rounds around $\mathbf{x}_{\mathrm{obs}}$ to cut simulations by $50\times$.)
+\end{itemize}
+\transition{Enough static equations — let's train genuine NPE, NLE, and NRE neural networks LIVE right here in the browser with Adam and watch all three training \& held-out validation curves converge onto the exact Bayesian posterior!}
+
+% ---------- SLIDE 25 ----------
+\slidehead{25}{Lab 3a: Live NPE, NLE \& NRE Neural Trainers}{sbi-mech-explorer}{7.5 min $\cdot$ Cumul.~0:59}{4 clicks (lookout answers)}
+\begin{takeaway}
+\textbf{Core goal:} Make all three neural SBI paradigms — and their exact relationship to Bayes' theorem — unforgettable by running real backpropagation, Adam updates, and Train/Val loss curves live in front of the room.
+\end{takeaway}
+
+\begin{demo}{Live NPE, NLE (+ Prior Swap) \& NRE Trainers (\wanchor{sbi-mech-explorer})}
+\textit{Reassure the room: every single gradient and Adam update here is genuinely computing live in JavaScript — nothing is pre-recorded! Walk through the tabs in this exact order (opens on Tab 2):}
+\begin{enumerate}
+  \item \textbf{Tab 2 (Default) — Live NPE (4-Layer RealNVP Normalizing Flow):}
+  \begin{itemize}
+    \item \textit{Before clicking:} Point to the 5 panels at step 2: unit Gaussian $\mathbf{z} \sim \mathcal{N}(0,I)$ passes through 4 coupling layers and hasn't bent onto the grey GW banana yet (\code{Train NLL $\approx$ 2.42}, \code{Val NLL $\approx$ 2.66}, analytic entropy floor \code{$\approx$ 1.76}).
+    \item \textbf{Click \code{$\blacktriangleright$ Train NPE}:} Watch the color-coded points stretch and curve smoothly across $f_1 \to f_4$ right onto the banana while \textbf{Train NLL} (magenta) and \textbf{Held-out Val NLL} (dashed red) plunge together down to \code{$\approx$ 1.78}, kissing the green analytic entropy floor (\code{1.76})!
+    \item \textit{Point out:} ``Because the held-out validation curve tracks the training curve tightly, we know the flow is generalizing cleanly, not memorizing!'' \textit{(\click{2} reveals Flow answer if desired.)}
+  \end{itemize}
+  \item \textbf{Tab 3 — Live NLE (+ Zero-Retrain Prior Swap!!):}
+  \begin{itemize}
+    \item Switch to \textbf{\code{3.~Train NLE (+ Prior Swap)}}. At step 1, the blue heatmap is a wide unformed blob nowhere near the black exact 68\% HPD banana (\code{Train NLL $\approx$ 1.44}, \code{Val NLL $\approx$ 1.24}, exact noise floor \code{= -1.11}).
+    \item \textbf{Click \code{$\blacktriangleright$ Train NLE}:} Watch both Train and Val NLL plunge smoothly from \code{+1.3 $\to$ -0.95} (approaching the \code{-1.11} Gaussian noise floor) while the learned neural likelihood posterior snaps squarely onto the exact curved GW banana ($r \approx 0.975$)!
+    \item \textbf{THE SHOWSTOPPER:} Pause (or wait until converged), then change the \textbf{\code{Prior} dropdown} from \code{Uniform} $\to$ \textbf{\code{Multi-Messenger EM Host ($d_L = 40.5 \pm 2.4$ Mpc)}}!
+    \item \askroom{Did we run a single extra step of Adam or retrain the neural network?} ``\textbf{NO!} Zero retraining! Because NLE learned only the likelihood factor $q_\phi(\mathbf{x}\mid\boldsymbol{\theta})$ in Bayes' theorem, multiplying by an EM host-galaxy prior slices the banana instantaneously and matches the exact posterior ($r \approx 0.990$)!''
+  \end{itemize}
+  \item \textbf{Tab 4 — Live NRE (Joint-vs-Marginal Binary Classifier):}
+  \begin{itemize}
+    \item Switch to \textbf{\code{4.~Train NRE (Classifier)}}. At step 1, the classifier is an untrained coin flip ($D_\omega \approx 0.4\text{--}0.5$, \code{BCE $\approx$ 0.71}, right on the $\ln 2 \approx 0.693$ dashed line).
+    \item \textbf{Click \code{$\blacktriangleright$ Train NRE}:} Watch both Train BCE and Held-out Val BCE drop cleanly from \code{0.71 $\to$ $\sim$0.39} while the 2D classifier surface carves out the curved GW banana inside the exact black 68\% HPD outline!
+    \item \textbf{Drag \code{Probed d\_L}} from \code{41 Mpc} (on the banana, $D_\omega \approx \mathbf{0.925},\ \ln r_\omega \approx \mathbf{+2.51}$) off-ridge to \code{68 Mpc} ($D_\omega \approx \mathbf{0.083},\ \ln r_\omega \approx \mathbf{-2.40}$)!
+    \item Finally toggle \textbf{\code{Surface View $\to$ Posterior $p(\boldsymbol{\theta}) r_\omega$}} to show Bayes' rule turning the classifier's odds ratio directly into the normalized posterior ($r \approx 0.942$)!
+  \end{itemize}
+  \item \textbf{Tab 1 (Quick 25-second contrast) — Joint-Slice ABC:} Switch to \textbf{\code{1.~Joint-Slice ABC}}, drag $\epsilon$ from \code{0.24 $\to$ 0.08} (acceptance drops \code{6.4\% $\to$ 2.8\%}), visually reminding the room why neural SBI replaces crude $\epsilon$-rejection.
+\end{enumerate}
+\end{demo}
+\transition{That worked in 2D in five seconds on a laptop. How do you scale neural SBI from 2 numbers up to $10^5$ frequency bins of real LIGO, Virgo, and LISA strain data?}
+
+% ---------- SLIDE 26 ----------
+\slidehead{26}{VII. SBI in Action for Gravitational Waves}{sbi-in-gw}{4.5 min $\cdot$ Cumul.~1:03.5}{3 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Show that physics-informed architecture design (SVD/multibanding, PSD conditioning, GNPE symmetry, importance weighting) turned GW SBI into real-time observatory-grade science.
+\end{takeaway}
+
+\openbeat The four engineering breakthroughs (physics-informed compression + PSD conditioning, GNPE arrival-time symmetry, neural importance sampling, and realistic noise training) plus the real embedded paper figure \code{dingo\_fig3.png} (Dax et al.~2021, \textit{PRL} 127, 241103, Fig.~3 comparing \code{DINGO} vs.~\code{Bilby}/\code{LALInference} on real GW150914) are visible.
+
+\textbf{What to say:} ``You cannot just dump $10^5$ raw strain samples into a vanilla neural network and hope for the best. Four physics-informed ideas made observatory-scale GW SBI work: SVD/multibanded compression conditioned on the nightly PSD $S_n(f)$, Group-Equivariant NPE (\textbf{GNPE}) handling millisecond arrival-time shifts, and importance sampling (\code{DINGO-IS}) for exact verification. Look at four flagship milestones:''
+
+\begin{itemize}
+  \item \click{1} \textit{\code{DINGO} \& \code{DINGO-IS} bullet appears.} \gesture{Point directly to Fig.~3 of Dax et al.~(2021) on screen!} ``Look at those overlaid contours on real GW150914 data: full 15D precessing BBH posteriors from \code{DINGO} are virtually indistinguishable from \code{Bilby}/\code{LALInference} — delivered in \textbf{$\sim$20 seconds} instead of hours! And \code{DINGO-IS} (Dax et al.~2023, \textit{PRL}) reweights neural draws by the exact Whittle likelihood to guarantee exact posteriors \emph{and} exact Bayesian evidence $Z$ (math in Appendix B, Slide 32)!''
+  \item \click{2} \textit{\code{DINGO-BNS} \& FMPE bullet appears.} ``Dax et al.~(2025, \textit{Nature}, \code{arXiv:2407.09602}) combined heterodyning with Flow Matching (\code{FMPE}) to infer full 17D binary neutron star posteriors in \textbf{$\sim$1 second} — fast enough for pre-merger alerts and immediate kilonova follow-up!''
+  \item \click{3} \textit{\code{peregrine} (Sequential TMNRE) \& \code{saqqara} bullet appears.} ``And when you want ultra-high simulation efficiency or non-Gaussian noise robustness: our \code{peregrine} framework (Bhardwaj et al.~2023/2024, \textit{PRD}) uses sequential TMNRE to match 15D precessing \code{dynesty} posteriors using only \textbf{$\sim$2\% of the waveform evaluations}, while \code{saqqara} (Alvey, Bhardwaj et al.~2024, \textit{PRD}) recovers unbiased LISA SGWB posteriors under realistic non-stationary glitches where MCMC fails!''
+\end{itemize}
+\transition{Now comes the golden rule of scientific integrity in machine learning: how do we PROVE a neural posterior isn't confidently lying to us?}
+
+% ---------- SLIDE 27 ----------
+\slidehead{27}{VII. Trusting Neural Posteriors: Calibration \& SBC}{sbi-validation}{4.5 min $\cdot$ Cumul.~1:08}{5 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Teach students the four non-negotiable validation checks for SBI — SBC/PIT, TARP, \code{DINGO-IS} $\epsilon_{\mathrm{eff}}$, and Posterior Predictive Checks — and how to spot dangerous overconfidence at a glance.
+\end{takeaway}
+
+\openbeat Warning intro and the real embedded figure \code{fig\_under\_and\_overdispersion.png} (contrasting underdispersed/overconfident vs.~overdispersed/conservative posteriors) are visible.
+
+\textbf{What to say:} ``Unlike exact MCMC in the infinite-chain limit, a neural network can fail \emph{silently}. If $q_\phi$ is underdispersed — too narrow — you will claim a $5\sigma$ violation of General Relativity or a false $H_0$ tension that doesn't exist! Never publish an SBI posterior without passing four verification gates:''
+
+\begin{itemize}
+  \item \click{1} \textit{1. Simulation-Based Calibration (SBC) \& PP-Plots (Talts et al.~2018) appears.} ``Draw test pairs $(\boldsymbol{\theta}^*, \mathbf{x}^*) \sim p(\boldsymbol{\theta},\mathbf{x})$, run your trained network, and ask: where does $\theta^*$ rank among your posterior draws (the Probability Integral Transform, PIT)? By Bayes' self-consistency theorem, if $q_\phi$ is exact, the rank histogram \textbf{must be flat Uniform$[0,1]$} and the nominal $\alpha\%$ credible interval must cover truth exactly $\alpha\%$ of the time!''
+  \item \click{2} \textit{2. High-Dimensional Coverage (\code{TARP}, Lemos et al.~2023) appears.} ``1D marginals can look flat even when 2D correlations are wrong! \code{TARP} checks necessary and sufficient \emph{joint} multivariate calibration in high dimensions.''
+  \item \click{3} \textit{3. Importance-Sampling Self-Audit (\code{DINGO-IS}) appears.} ``Whenever an explicit likelihood exists, compute Kish's sample efficiency $\epsilon_{\mathrm{eff}} = N_{\mathrm{eff}}/N \in (0,1]$ on the \emph{actual} observed event! High $\epsilon_{\mathrm{eff}}$ certifies exactness; crashing $\epsilon_{\mathrm{eff}}$ is an instant red-alert OOD alarm!''
+  \item \click{4} \textit{4. Posterior Predictive Checks (PPC) appears.} ``Push inferred samples $\boldsymbol{\theta}_s \sim q_\phi(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}})$ back through your forward simulator and overlay the simulated waveforms directly on $\mathbf{x}_{\mathrm{obs}}$ to catch real-data model misspecification!''
+  \item \click{5} \textit{Diagnostic archetypes SVG (\code{sbc-archetypes}) appears.} \gesture{Point rapidly to the 4 shapes:} ``Memorize these four signatures: \textbf{Flat / Diagonal} = calibrated; \textbf{U-shape / S-curve dipping below diagonal} = \emph{overconfident (dangerous!)}; \textbf{$\cap$-shape / above diagonal} = conservative (safe but suboptimal); \textbf{Tilted} = systematic bias.''
+\end{itemize}
+\transition{Let's watch EVERY SINGLE ONE of these diagnostics — SBC PP-plots, PIT histograms, Waveform PPC, and \code{DINGO-IS} $\epsilon_{\mathrm{eff}}$ — run live under both clean Gaussian noise AND non-Gaussian glitch misspecification!}
+
+% ---------- SLIDE 28 ----------
+\slidehead{28}{Lab 3b: GW SBI, DINGO-IS, PPC \& Live SBC}{sbi-explorer}{6 min $\cdot$ Cumul.~1:14}{4 clicks (lookout answers)}
+\begin{takeaway}
+\textbf{Core goal:} Deliver the climactic live demonstration tying the entire lecture together: amortization, overconfidence caught by SBC, \code{DINGO-IS} certification under clean noise, and implicit-noise SBI defeating a broken Gaussian likelihood under glitches!
+\end{takeaway}
+
+\begin{demo}{GW SBI, \texttt{\small\color{white}DINGO-IS}, PPC \& Live 150-Event SBC (\wanchor{sbi-explorer})}
+\begin{enumerate}
+  \item \textbf{Initial state (\code{Amortized NPE} + \code{Stationary Gaussian Noise}, \code{N\_train = 9,000}):}
+  \begin{itemize}
+    \item Click \textbf{\code{Observe New GW Event}} 2--3 times! Point out the \textbf{$\sim 3$ ms} inference time, the top-right \textbf{Amortization crossover curve} (upfront GPU training pays off after $\sim 10\text{--}100$ events), and the bottom-right calibrated diagnostics: \textbf{PP-plot hugs the diagonal} (\code{Nominal 90\% $\to$ SBI: 87\% $\cdot$ Gaussian $\mathcal{L}$: 89\%}) and \textbf{flat magenta PIT histogram}!
+    \item Briefly toggle the top-right view to \textbf{\code{Waveform PPC}} to show posterior-predictive chirps hugging the observed data cleanly.
+  \end{itemize}
+  \item \textbf{Action 1 — Catch an Under-Trained Network via SBC:}
+  \begin{itemize}
+    \item Drag \textbf{\code{Training sims N\_train}} down from \code{9,000 $\to$ 300}! Watch the SBC PP-plot twist into an S-curve and the PIT histogram sprout U-shaped overconfidence horns — proving live that SBC exposes bad neural posteriors before touching real data! \textit{(Drag \code{N\_train} back to \code{9,000}.)} \textit{(\click{2} reveals Answer 2.)}
+  \end{itemize}
+  \item \textbf{Action 2 — Certify Exactness with \code{DINGO-IS} (Gaussian Noise):}
+  \begin{itemize}
+    \item Click \textbf{\code{DINGO-IS}}: green badge reads \textbf{\code{Certified Exact (DINGO-IS)}} with sample efficiency \textbf{$\epsilon_{\mathrm{eff}} = \mathbf{99.5\%}$}, $\ln\hat{Z} = \mathbf{-1.33}$, and \textbf{89\%} coverage! \textit{(\click{3} reveals Answer 3.)}
+  \end{itemize}
+  \item \textbf{Action 3 — THE LECTURE FINALE (\code{Glitch / Misspecified Noise}):}
+  \begin{itemize}
+    \item Keep \code{DINGO-IS} active and click \textbf{\code{Glitch / Misspecified}}! \askroom{What happens when we reweight by a Gaussian likelihood on glitchy data?}
+    \item \textbf{RED ALARM FLASHES:} \textbf{\code{Low $\epsilon_{\mathrm{eff}}$ — OOD / Misspecified $\mathcal{L}$! $\epsilon_{\mathrm{eff}} = \mathbf{25.3\%}$}}, and coverage collapses catastrophically to \textbf{49\% at nominal 90\%}!
+    \item Now click \textbf{\code{Amortized NPE}} (still under \code{Glitch / Misspecified}): \textbf{GREEN BADGE:} \textbf{\code{Implicit-noise SBI unbiased!}} SBI coverage leaps right back to \textbf{89\%} with a flat magenta PIT histogram, while the dashed red Gaussian $\mathcal{L}$ stays catastrophically broken at \textbf{49\%} with huge skewed PIT horns! \textit{(\click{4} reveals Answer 4.)}
+  \end{itemize}
+\end{enumerate}
+\end{demo}
+\transition{Let's step back and synthesize the entire inference toolbox we built today — and map every single method to its multi-messenger twin.}
+
+% ---------- SLIDE 29 ----------
+\slidehead{29}{VII. The Complete Inference Landscape}{landscape-synthesis}{3 min $\cdot$ Cumul.~1:17}{1 click}
+\begin{takeaway}
+\textbf{Core goal:} Leave every PhD student with a crisp 3-question decision rule for choosing the right inference tool in their own GW or multi-messenger research.
+\end{takeaway}
+
+\openbeat The 7-row master synthesis matrix (Fisher $\to$ MCMC/RJMCMC $\to$ Nested Sampling $\to$ Accelerated $\mathcal{L}$ $\to$ NPE/FMPE + \code{DINGO-IS} $\to$ NLE $\to$ NRE/TMNRE) with the rightmost **Multi-messenger twin** column is visible.
+
+\textbf{What to say:} ``Don't try to memorize this whole matrix — take home this \textbf{3-question decision rule} for your own PhD thesis:''
+\begin{enumerate}
+  \item \textbf{Do you have a fast, trustworthy explicit likelihood and modest event count?} Use \textbf{Nested Sampling (\code{Bilby}/\code{dynesty})} or \textbf{Accelerated HMC/Flow-NS (\code{jim}/\code{nessai})} — exact guarantees and Bayesian evidence $Z$.
+  \item \textbf{Do you have a trustworthy explicit likelihood, but need 1-second alerts or $10^5$ events?} Use \textbf{Amortized NPE/FMPE + \code{DINGO-IS}} — millisecond inference \emph{plus} exact importance-sampling certification!
+  \item \textbf{Is your detector noise non-Gaussian, overlapping, or simulator-only (intractable $\mathcal{L}$)?} Use \textbf{Implicit-noise SBI (NPE, NLE, or sequential TMNRE)} — and \textbf{never publish without SBC, TARP, and PPCs}!
+\end{enumerate}
+
+\begin{itemize}
+  \item \click{1} \textit{Final take-home callout box appears.} Gesture down the rightmost column to highlight IceCube, CTAO/Fermi/\code{Gammapy}, Rubin/ZTF, and Euclid/Planck twins.
+\end{itemize}
+\transition{Finally, here is your open-data and open-source starter kit — which leads directly into our Hands-on Sessions this afternoon.}
+
+% ---------- SLIDE 30 ----------
+\slidehead{30}{Ecosystem, Open Data \& Further Reading}{resources}{2 min $\cdot$ Cumul.~1:19}{0 clicks}
+\begin{takeaway}
+\textbf{Core goal:} Point students to real public LVK data (\code{GWOSC}), the modern Python stack, and the essential PhD reading list — smoothly bridging into Hands-on Sessions I \& II.
+\end{takeaway}
+
+\openbeat Two-column reference card: Left = Open Data \& Modern Software Stack; Right = Essential Papers \& Lectures.
+
+\textbf{What to say:} ``Everything we discussed today is open-source and runs on real public LIGO/Virgo/KAGRA strain from \code{gwosc.org}. If you want just \textbf{three} foundational reads after this school, start with Thrane \& Talbot (2019, \textit{PASA}) for Bayesian GW inference, the LVK Data Analysis Guide (Abbott et al.~2020, \textit{CQG}) for noise and signal processing, and Cranmer, Brehmer \& Louppe (2020, \textit{PNAS}) for SBI. Thank you — I'm happy to take questions now, and we'll get our hands dirty with real code in the afternoon hands-on sessions!''

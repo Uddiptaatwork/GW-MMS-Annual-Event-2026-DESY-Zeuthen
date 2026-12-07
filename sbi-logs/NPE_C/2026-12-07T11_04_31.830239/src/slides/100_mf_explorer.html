@@ -1,0 +1,77 @@
+<section class="slide" id="mf-explorer" data-title="Lab 1: Matched Filtering & Glitch Veto">
+<div id="mf-app">
+<header class="band"><div class="wrap">
+<div class="act-kicker">Interactive Instrument I · Signal Extraction &amp; Noise</div>
+<h1>Matched filtering, whitening &amp; the \(\chi^2\) glitch veto</h1>
+<p class="lede">Inject a compact-binary chirp into realistic colored aLIGO noise (with spectral lines) and a non-Gaussian blip glitch. Explore whitening, template mismatch, and why raw matched-filter SNR fails without signal-consistency vetoes.<span class="fn">This lab performs a genuine radix-2 FFT / IFFT in your browser: it synthesizes colored Gaussian noise from an analytic aLIGO O4-like ASD \(\sqrt{S_n(f)}\) (with seismic wall, thermal floor, shot noise, and 60/180/330 Hz lines), computes the complex matched filter \(z(t)\) via FFT, and evaluates Allen's (2005) \(p=8\) equal-SNR-band \(\chi_r^2\) veto across time.</span></p>
+<details class="lookout" open>
+<summary>Things to look out for</summary>
+<ol>
+<li>Start with <b>Raw</b> strain (colored aLIGO noise) at \(\rho_{\mathrm{inj}} = 12\). Can you spot the chirp by eye? Now toggle <b>Whitened</b>.<span class="step lookout-answer"><span class="lookout-arrow">→</span> Low-frequency seismic noise completely swamps the raw time series. Dividing by \(\sqrt{S_n(f)}\) equalizes noise power across frequency and immediately reveals the chirp above the background.</span></li>
+<li>Detune the template chirp mass \(\mathcal{M}_c^{\mathrm{tmpl}}\) by just \(\pm 2\,M_\odot\) away from the injected \(\mathcal{M}_c\). Watch the peak SNR and bottom-right mismatch curve.<span class="step lookout-answer"><span class="lookout-arrow">→</span> Even a small chirp-mass error causes the signal and template to drift out of phase over dozens of cycles, collapsing \(\rho\) — this phase sensitivity is why CBC searches need \(10^5\text{–}10^6\) templates, AND why \(\mathcal{M}_c\) is measured to sub-percent precision!</span></li>
+<li>Turn on <b>Inject Blip Glitch</b> and compare raw \(\rho(t)\) (blue) vs. \(\chi^2\)-reweighted \(\hat{\rho}(t)\) (magenta).<span class="step lookout-answer"><span class="lookout-arrow">→</span> The short non-Gaussian blip produces a massive raw matched-filter spike \(\rho\) that rivals or exceeds the real merger! Because its power doesn't match the chirp's time-frequency trajectory across the \(p=8\) frequency bands, \(\chi_r^2 \gg 1\) crushes \(\hat{\rho}\) at the glitch while leaving the true chirp intact.</span></li>
+</ol>
+</details>
+</div></header>
+<section class="band ctl pinned"><div class="wrap">
+<div class="groups">
+<fieldset><legend>Injected Signal &amp; Noise</legend>
+  <div id="mf-g-sig"></div>
+  <div class="row">
+    <label>Seed <input type="number" id="mf-seed" value="14" min="1" step="1"></label>
+    <button class="ghost" id="mf-new" type="button">New noise</button>
+  </div>
+</fieldset>
+<fieldset><legend>Template &amp; Filter</legend>
+  <div id="mf-g-tmpl"></div>
+  <div class="row">
+    <button class="ghost" id="mf-match" type="button">Match truth \(\mathcal{M}_c\)</button>
+    <span class="seg" id="mf-psdmode"><button type="button" data-psd="aligo" aria-pressed="true">aLIGO + lines</button><button type="button" data-psd="white" aria-pressed="false">White</button></span>
+  </div>
+</fieldset>
+<fieldset><legend>Display &amp; Glitch Stress-Test</legend>
+  <div class="row" style="margin-top:0">
+    <span class="seg" id="mf-view"><button type="button" data-view="raw" aria-pressed="true">Raw strain</button><button type="button" data-view="white" aria-pressed="false">Whitened</button></span>
+    <label><input type="checkbox" id="mf-showh" checked> Overlay \(h(t)\)</label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="mf-glitch" checked> Inject Blip Glitch</label>
+  </div>
+  <div id="mf-g-glitch"></div>
+</fieldset>
+</div>
+</div></section>
+<section class="band ctl ctl-eq"><div class="wrap">
+<div class="model" id="mf-eq">
+\[ \rho(t) = \left| 4\int_{f_{\min}}^{f_{\max}} \frac{\tilde{d}(f)\,\tilde{\hat{h}}^*(f;\,\mathcal{M}_c^{\mathrm{tmpl}})}{S_n(f)}\,e^{2\pi i f t}\,df \right|, \qquad \chi_r^2(t) = \frac{p}{2p-2}\sum_{\ell=1}^{p} \left| z_\ell(t) - \frac{z(t)}{p} \right|^2, \qquad \hat{\rho}(t) = \rho(t)\!\left[\tfrac{1}{2}\big(1 + \max(1,\chi_r^2)^3\big)\right]^{-1/6} \]
+</div>
+</div></section>
+<main class="band"><div class="wrap panels even" data-layout="mf-lab" data-columns="1 1">
+<div class="col">
+  <figure>
+    <figcaption><b id="mf-tcap">Time-domain strain \(d(t)\)</b> <span class="lg"><i class="ln k"></i><b>data</b><i class="ln t"></i><b>true chirp \(h(t)\)</b><i class="ln b"></i><b>blip glitch</b></span></figcaption>
+    <div class="fig" id="mf-fT"><canvas id="mf-cT"></canvas></div>
+    <p class="readout-bar" id="mf-rdT"></p>
+  </figure>
+  <figure>
+    <figcaption><b>Matched-filter SNR \(\rho(t)\) vs. \(\chi^2\)-reweighted \(\hat{\rho}(t)\)</b> <span class="lg"><i class="ln d"></i><b>raw \(\rho(t)\)</b><i class="ln m"></i><b>re-weighted \(\hat{\rho}(t)\)</b></span></figcaption>
+    <div class="fig" id="mf-fR"><canvas id="mf-cR"></canvas></div>
+    <p class="readout-bar" id="mf-rdR"></p>
+  </figure>
+</div>
+<div class="col">
+  <figure>
+    <figcaption><b>Spectral domain: ASD \(\sqrt{S_n(f)}\) vs. signal \(2\sqrt{f}\,|\tilde{h}(f)|\)</b> <span class="lg"><i class="ln k"></i><b>\(\sqrt{S_n(f)}\)</b><i class="ln m"></i><b>signal</b><i class="sw sw2"></i><b>SNR² integrand</b></span></figcaption>
+    <div class="fig" id="mf-fF"><canvas id="mf-cF"></canvas></div>
+    <p class="note">Area between the signal curve and the noise ASD (in \(\ln f\)) visually encodes \(\rho_{\mathrm{opt}}^2 = \int (2\sqrt{f}|\tilde{h}|/\sqrt{S_n})^2\,d\ln f\).</p>
+  </figure>
+  <figure>
+    <figcaption><b>Template bank mismatch curve</b> <span>peak \(\rho\) as template \(\mathcal{M}_c^{\mathrm{tmpl}}\) varies</span></figcaption>
+    <div class="fig" id="mf-fM"><canvas id="mf-cM"></canvas></div>
+    <p class="note">Magenta dot: current template \(\mathcal{M}_c^{\mathrm{tmpl}}\). Dashed red line: true \(\mathcal{M}_c\). Notice how narrow the coherent match peak is!</p>
+  </figure>
+</div>
+</div></main>
+<footer class="band"><div class="wrap foot">Inspired by Abbott et al. (2020, <i>CQG</i> 37, 055002) and Allen (2005, <i>PRD</i> 71, 062001). All transforms run live via Cooley–Tukey FFT (\(N = 2048\), \(f_s = 1024\ \mathrm{Hz}\)).</div></footer>
+</div>
+</section>

@@ -1,0 +1,32 @@
+<section class="slide tslide wide" id="sbi-history" data-title="VII. History of SBI: ABC to Neural SBI">
+<div class="act-kicker">VII · The Paradigm Shift: Simulation-Based Inference (SBI)</div>
+<h2>History of SBI: from Rejection ABC to learned deep surrogates</h2>
+<div class="two-col asymm">
+<div>
+<ul>
+<li><b>1984–2000s — Approximate Bayesian Computation (ABC):</b><span class="fn">Rubin (1984); Tavaré et al. (1997); Pritchard et al. (1999); Beaumont, Zhang &amp; Balding (2002). Early cosmological and astrophysical applications used ABC for weak lensing, galaxy clustering, and supernova rates before neural density estimators matured.</span>
+  <ol>
+  <li>Draw \(\boldsymbol{\theta}_i \sim p(\boldsymbol{\theta})\), simulate \(\mathbf{x}_i \sim p(\mathbf{x}\mid\boldsymbol{\theta}_i)\).</li>
+  <li>Accept \(\boldsymbol{\theta}_i\) if \(\|S(\mathbf{x}_i) - S(\mathbf{x}_{\mathrm{obs}})\| &lt; \epsilon\).</li>
+  </ol>
+  Exact as \(\epsilon \to 0\) with sufficient summaries \(S(\mathbf{x})\), but suffers the <b>curse of dimensionality</b> (acceptance \(\propto \epsilon^{\dim S}\)) and discards information in hand-crafted summaries.
+</li>
+<li class="step"><b>2016–2020 — The Neural SBI Revolution:</b> Replace hard \(\epsilon\)-rejection with deep conditional density and ratio estimators trained on simulated pairs \(\{(\boldsymbol{\theta}_i, \mathbf{x}_i)\}_{i=1}^{N_{\mathrm{sim}}} \sim p(\boldsymbol{\theta})p(\mathbf{x}\mid\boldsymbol{\theta})\):
+  <ul>
+  <li><b>NPE</b> (Papamakarios &amp; Murray 2016; Lueckmann et al. 2017; Greenberg et al. 2019)</li>
+  <li><b>NLE</b> (Papamakarios, Sterratt &amp; Murray 2019)</li>
+  <li><b>NRE / TMNRE</b> (Hermans et al. 2020; Miller et al. 2021)</li>
+  <li><b>FMPE</b> — Flow Matching Posterior Estimation (Wildberger et al. 2023)</li>
+  </ul>
+</li>
+<li class="step"><b>Two key gains:</b> (1) <em>End-to-end learned compression</em> \(T_\psi(\mathbf{x})\) replaces hand-tuned summaries; (2) <em>Amortization</em> shifts compute upfront into training so inference at observation time takes milliseconds–seconds!</li>
+</ul>
+</div>
+<div>
+<figure class="paper-fig tall">
+  <img src="figures/cbl_taxonomy.png" alt="Cranmer, Brehmer and Louppe (2020) taxonomy of simulation-based inference methods">
+  <figcaption><b>Taxonomy of Simulation-Based Inference:</b> From traditional ABC (top left) to amortized neural likelihood, posterior, and likelihood-ratio surrogates with optional sequential/active proposal refinement (bottom). <span class="cite">Figure 2 from Cranmer, Brehmer &amp; Louppe (2020), PNAS 117, 30055 (<a href="https://arxiv.org/abs/1911.01429" target="_blank" rel="noopener">arXiv:1911.01429</a>).</span></figcaption>
+</figure>
+</div>
+</div>
+</section>

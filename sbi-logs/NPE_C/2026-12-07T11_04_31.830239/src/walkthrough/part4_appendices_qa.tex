@@ -1,0 +1,66 @@
+% ==================== APPENDICES & PHD Q&A BANK ====================
+\section{Appendices (Slides 31--32) \& Anticipated PhD Q\&A Bank}
+\markboth{Appendices \& PhD Q\&A Bank}{Appendices \& PhD Q\&A Bank}
+
+% ---------- SLIDE 31 ----------
+\slidehead{31}{Appendix A: Time Covariance \texorpdfstring{$\to$}{->} Whittle Likelihood}{appendix-whittle}{On-demand Q\&A}{3 clicks}
+\begin{takeaway}
+\textbf{When to jump here (\anchor{appendix-whittle}):} If a student asks how the discrete $O(N^3)$ Gaussian likelihood turns into the $O(N)$ frequency-domain Whittle sum, or asks about finite-$T$ edge effects / Tukey windowing.
+\end{takeaway}
+
+\openbeat Time-domain $N\times N$ Toeplitz covariance $C_{ab} = c(|a-b|)$ and dense log-likelihood $-\frac{1}{2}(\mathbf{d}-\mathbf{h})^\top C^{-1}(\mathbf{d}-\mathbf{h})$ are visible.
+
+\begin{itemize}
+  \item \click{1} \textit{Circulant approximation (Whittle 1953) appears:} For $T \gg \tau_{\mathrm{corr}}$ (after applying a \textbf{Tukey window} to kill spectral leakage across the steep seismic wall), $C$ is approximately circulant and diagonalized by the unitary DFT: $U^\dagger C U \approx \mathrm{diag}\!\big(\frac{S_n(f_j)}{2\Delta f}\big)$.
+  \item \click{2} \textit{Real-signal Hermitian symmetry appears:} Because $n(t)\in\mathbb{R}$, $\tilde{n}(-f_j) = \tilde{n}^*(f_j)$, so positive frequencies $j = 1,\dots,N/2-1$ carry all independent degrees of freedom with complex variance $\frac{T}{2}S_n(f_j)$ (real and imaginary parts each have variance $\frac{T}{4}S_n(f_j)$).
+  \item \click{3} \textit{Final $O(N)$ Whittle log-likelihood sum appears:} Reduces $O(N^3)$ matrix inversion to a single $O(N)$ sum over positive frequency bins — matching Slide 13's inner product $\langle d-h \mid d-h\rangle$!
+\end{itemize}
+
+% ---------- SLIDE 32 ----------
+\slidehead{32}{Appendix B: Neural Importance Sampling (\texorpdfstring{\code{DINGO-IS}}{DINGO-IS})}{appendix-dingo-is}{On-demand Q\&A}{3 clicks}
+\begin{takeaway}
+\textbf{When to jump here (\anchor{appendix-dingo-is}):} If a faculty member or student asks how the LVK can trust a neural network for precision GR tests, Bayes factors, or catalog releases.
+\end{takeaway}
+
+\openbeat Importance weights definition $w_i = \frac{\mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta}_i)\,\pi(\boldsymbol{\theta}_i)}{q_\phi(\boldsymbol{\theta}_i\mid\mathbf{d})}$ for draws $\boldsymbol{\theta}_i \sim q_\phi(\boldsymbol{\theta}\mid\mathbf{d})$ is visible.
+
+\begin{itemize}
+  \item \click{1} \textit{Unbiased exact Bayesian evidence appears:} $\mathbb{E}_{q_\phi}[w] = \int \frac{\mathcal{L}(\mathbf{d}\mid\boldsymbol{\theta})\pi(\boldsymbol{\theta})}{q_\phi(\boldsymbol{\theta}\mid\mathbf{d})}q_\phi(\boldsymbol{\theta}\mid\mathbf{d})\,d\boldsymbol{\theta} = Z$! So $\hat{Z} = \frac{1}{N}\sum_{i=1}^N w_i$ is an \textbf{unbiased} estimator of the exact Bayesian evidence, with fractional variance $\mathrm{Var}[\hat{Z}]/Z^2 \approx (1-\epsilon_{\mathrm{eff}})/N_{\mathrm{eff}}$!
+  \item \click{2} \textit{Built-in failure detector appears:} Kish's effective sample size $N_{\mathrm{eff}} = (\sum w_i)^2 / \sum w_i^2$ and efficiency $\epsilon_{\mathrm{eff}} = N_{\mathrm{eff}}/N \in (0,1]$. If the event is out-of-distribution or $q_\phi$ missed a sky mode, $\epsilon_{\mathrm{eff}}$ plummets immediately — warning you \emph{before} you trust the result!
+  \item \click{3} \textit{Embarrassingly parallel speed bonus appears:} Unlike sequential MCMC steps, all $N = 10^5$ importance weights evaluate in parallel across CPU/GPU cores in seconds!
+\end{itemize}
+
+\vspace{6pt}
+\subsection*{Anticipated PhD Audience Q\&A Defense Bank}
+
+\begin{coach}{Q1: Why not just train a deep network with MSE loss to regress $(m_1, m_2, d_L)$ directly from strain?}
+MSE regression returns the posterior \emph{mean} $\mathbb{E}[\boldsymbol{\theta}\mid\mathbf{d}]$. For a curved banana ($d_L$--$\cos\iota$) or a bimodal sky ring, the posterior mean often sits in a region of \textbf{zero posterior probability} and gives no calibrated uncertainty, covariance, or Bayes factor! That is why Slide 23 insists on learning full distributions or likelihood ratios inside Bayes' theorem.
+\end{coach}
+
+\begin{coach}{Q2: If an SBI posterior passes 1D SBC with a completely flat PIT histogram, is it guaranteed to be exact?}
+\textbf{No!} SBC is a \emph{necessary} condition, not a \emph{sufficient} one. Famously, a useless network that ignores the data and simply returns the \textbf{prior} $q_\phi(\boldsymbol{\theta}\mid\mathbf{x}) = p(\boldsymbol{\theta})$ passes 1D SBC with a perfectly flat histogram! You must always pair SBC with posterior sharpness / Val NLL checks, high-dimensional \code{TARP} coverage, Posterior Predictive Checks (PPC), and (when $\mathcal{L}$ exists) \code{DINGO-IS} sample efficiency $\epsilon_{\mathrm{eff}}$.
+\end{coach}
+
+\begin{coach}{Q3: Detector noise $S_n(f)$ changes every hour in LIGO. Do you have to retrain \code{DINGO} every day?}
+No — \code{DINGO} \textbf{amortizes over the PSD too}! During training, empirical PSDs drawn from across observing runs are passed as extra conditioning inputs to the embedding network, so the flow learns $q_\phi(\boldsymbol{\theta}\mid\mathbf{d}, S_n)$. At inference time you simply feed in the current event's on-source PSD!
+\end{coach}
+
+\begin{coach}{Q4: Wait — in Lab 3b, why did \code{DINGO-IS} FAIL under glitch misspecification when NPE succeeded?}
+Because importance sampling reweights samples toward whatever explicit likelihood $\mathcal{L}$ you hand it! If your explicit $\mathcal{L}$ is a stationary Gaussian Whittle likelihood, \code{DINGO-IS} faithfully corrects the neural proposal \emph{onto the wrong, misspecified Gaussian posterior} — and its crashing efficiency ($\epsilon_{\mathrm{eff}} = 25\%$) screams that the proposal and Gaussian likelihood disagree! When glitches make $\mathcal{L}$ misspecified, implicit-noise SBI (trained on glitchy simulations) beats \emph{both} classical MCMC and Gaussian-$\mathcal{L}$ \code{DINGO-IS}.
+\end{coach}
+
+\begin{coach}{Q5: How do finite-sample Welch PSD estimation errors affect classical GW likelihoods?}
+When $S_n(f)$ is estimated from $K$ finite off-source segments rather than known exactly, marginalizing over the inverse-Wishart/chi-squared uncertainty in $S_n(f)$ analytically converts the Gaussian Whittle likelihood into a heavy-tailed \textbf{Student-$t$ likelihood} (R\"over et al.~2011; Talbot \& Thrane 2020) — or you infer the PSD jointly on-source with \code{BayesLine}.
+\end{coach}
+
+\begin{coach}{Q6: If I work on IceCube neutrinos or CTAO/\code{Gammapy} gamma rays, should I start with NPE, NLE, or NRE?}
+Three crisp rules of thumb: (1)~High-dimensional raw data (images, event lists, long time series) + fast amortized alerts $\implies$ \textbf{NPE / FMPE} with a domain-matched embedding network. (2)~You want low-dimensional physical marginals (e.g.~flux index $\gamma$, cutoff $E_c$) while marginalizing over dozens of messy instrument nuisance parameters (IceCube ice systematics, CTAO background IRFs) $\implies$ \textbf{NRE / TMNRE} (\code{swyft}), which learns marginal ratios directly without normalizing over nuisance dimensions! (3)~Low-dimensional summaries where you want to multiply independent multi-messenger likelihoods or swap priors freely $\implies$ \textbf{NLE} (exactly like Lab 3a Tab 3!).
+\end{coach}
+
+\begin{coach}{Q7: What happens in matched filtering or PE when two signals overlap in Einstein Telescope or LISA?}
+Single-signal stationary noise assumptions break completely: the second signal acts like loud coherent non-Gaussian noise for the first! Addressing signal confusion requires either joint trans-dimensional global-fit samplers (e.g.~LISA Global Fit RJMCMC) or \textbf{marginal SBI / TMNRE} trained on overlapping signal populations so interfering sources are marginalized out directly inside the forward simulator.
+\end{coach}
+
+\begin{coach}{Q8: Why did we say GW150914 was first detected by an \emph{unmodeled} burst pipeline (\code{cWB}) rather than matched filtering?}
+Historically, on 14 September 2015 LIGO was still in engineering run ER8 just days before O1 officially began; \code{cWB} was running live in ultra-low-latency ($\sim 3$ min) and spotted the huge coherent chirp excess power first, immediately followed by matched-filter banks (\code{PyCBC}/\code{GstLAL}) confirming a $\rho \approx 24$ binary black hole merger! It's a wonderful historical reminder that unmodeled and modeled searches complement each other.
+\end{coach}

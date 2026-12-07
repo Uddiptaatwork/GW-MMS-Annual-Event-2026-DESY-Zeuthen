@@ -1,0 +1,26 @@
+<section class="slide tslide wide" id="matched-filtering" data-title="IV. Matched Filtering, Banks & Vetoes">
+<div class="act-kicker">IV · Standard Detection &amp; Signal-Processing Techniques</div>
+<h2>Matched filtering: optimal in theory, fragile in real noise</h2>
+<p><b>Historical lineage:</b> Optimal linear filter for WWII radar (North 1943; Neyman–Pearson lemma) \(\to\) Wainstein &amp; Zubakov (1962) \(\to\) GW template-bank metric (Sathyaprakash &amp; Dhurandhar 1991; Owen 1996) \(\to\) <code>FINDCHIRP</code> FFT search (Allen et al. 2012) \(\to\) modern <code>PyCBC</code>, <code>GstLAL</code> (SVD time-domain), <code>MBTA</code>, <code>SPIIR</code>.</p>
+<div class="step">
+<p>For a normalized template \(\hat{h} = h/\sqrt{\langle h\mid h\rangle}\), the <b>complex matched-filter SNR time series</b> scans all arrival times \(t\) in one \(O(N\log N)\) inverse FFT and analytically maximizes over overall amplitude and coalescence phase \(\phi_c\):<span class="fn">Because shifting \(h(t) \to h(t - t_0)\) multiplies \(\tilde{h}(f)\) by \(e^{-2\pi i f t_0}\), the cross-correlation across all lags \(t\) is an inverse Fourier transform. Taking \(|z(t)| = \sqrt{\langle d\mid \hat{h}_0\rangle^2 + \langle d\mid \hat{h}_{\pi/2}\rangle^2}\) maximizes analytically over \(\phi_c\) (for non-precessing dominant-mode waveforms).</span></p>
+<div class="result">
+\[ z(t) \;=\; 4\int_{f_{\min}}^{f_{\max}} \frac{\tilde{d}(f)\,\tilde{\hat{h}}^*(f)}{S_n(f)}\,e^{2\pi i f t}\,df, \qquad \rho(t) \;=\; |z(t)| \]
+</div>
+</div>
+<div class="two-col step">
+<div>
+<ul>
+<li><b>Template banks:</b> Intrinsic parameters \((m_1, m_2, \chi_{1z}, \chi_{2z})\) cannot be maximized analytically. We tile parameter space with \(10^5\text{–}10^6\) templates spaced by the <b>mismatch metric</b> \(g_{ij}\) so worst-case SNR loss is \(\le 3\%\) (minimal match \(0.97\); Owen 1996).</li>
+<li><b>How glitches fool \(\rho(t)\):</b> A sharp non-Gaussian blip rings against <em>every</em> template and triggers \(\rho \gg 10\)!</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>Allen's \(\chi^2\) veto (2005):</b> Split the template into \(p\) frequency bands contributing equal expected SNR \(\rho/p\). A true chirp distributes power evenly across bands (\(\chi_r^2 \approx 1\)); a glitch dumps power into a subset (\(\chi_r^2 \gg 1\)), giving the re-weighted ranking statistic:<span class="fn">Allen (2005, <i>PRD</i> 71, 062001, <a href="https://arxiv.org/abs/gr-qc/0405045" target="_blank" rel="noopener">gr-qc/0405045</a>). Modern pipelines also add sine-Gaussian \(\chi^2_{\mathrm{sg}}\), autocorrelation \(\xi^2\) (<code>GstLAL</code>), and coherent multi-detector likelihood ratios.</span>
+\[ \hat{\rho} \;=\; \begin{cases} \rho, & \chi_r^2 \le 1 \\ \rho\big[\tfrac{1}{2}\big(1 + (\chi_r^2)^3\big)\big]^{-1/6}, & \chi_r^2 &gt; 1 \end{cases} \]</li>
+<li><b>Empirical significance:</b> Never trust Gaussian tails! Shift detector time streams by unphysical lags (\(\Delta t \gg 10\ \mathrm{ms}\), <b>time slides</b>) to measure empirical <b>FAR</b> and astrophysical probability \(p_{\mathrm{astro}}\).</li>
+</ul>
+</div>
+</div>
+</section>

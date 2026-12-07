@@ -1,0 +1,26 @@
+<section class="slide tslide wide" id="sbi-bayes-theorem" data-title="VII. Bayes' Theorem Remains Paramount in SBI">
+<div class="act-kicker">VII · Simulation-Based Inference &amp; The Inverse Problem</div>
+<h2>SBI does not replace Bayes' theorem — it learns its pieces</h2>
+<p>A common misconception is that neural SBI is "black-box ML replacing Bayesian inference." In reality, <b>Bayes' theorem remains the exact mathematical law solving the inverse problem</b> — every SBI method simply uses simulations \((\boldsymbol{\theta}, \mathbf{x}) \sim p(\boldsymbol{\theta})\,p(\mathbf{x}\mid\boldsymbol{\theta})\) to approximate a different term of the same equation:</p>
+<div class="result">
+\[ \underbrace{\class{eq-red}{p(\boldsymbol{\theta} \mid \mathbf{x})}}_{\substack{\textbf{NPE / FMPE}\\\text{learns } q_\phi(\boldsymbol{\theta}\mid\mathbf{x})}} \;=\; \frac{\overbrace{\class{eq-blue}{p(\mathbf{x} \mid \boldsymbol{\theta})}}^{\substack{\textbf{NLE}\\\text{learns } q_\phi(\mathbf{x}\mid\boldsymbol{\theta})}}\; p(\boldsymbol{\theta})}{p(\mathbf{x})} \;=\; \underbrace{\class{eq-green}{\frac{p(\mathbf{x} \mid \boldsymbol{\theta})}{p(\mathbf{x})}}}_{\substack{\textbf{NRE / TMNRE}\\\text{learns } r_\omega(\boldsymbol{\theta},\mathbf{x})}}\; p(\boldsymbol{\theta}) \]
+</div>
+<div class="svgfig wide step" data-figure="sbi-bayes-map"></div>
+<div class="three-col step">
+<div class="card accent-mag">
+  <h3><span class="badge">NPE</span> Posterior directly</h3>
+  <p>Learns \(q_\phi(\boldsymbol{\theta}\mid\mathbf{x}) \approx \class{eq-red}{p(\boldsymbol{\theta}\mid\mathbf{x})}\) from joint pairs. Bayes' rule (combining prior \(p(\boldsymbol{\theta})\) with implicit simulator likelihood \(p(\mathbf{x}\mid\boldsymbol{\theta})\)) is baked directly into the training distribution \(p(\boldsymbol{\theta},\mathbf{x})\).</p>
+</div>
+<div class="card accent-blue">
+  <h3><span class="badge">NLE</span> Likelihood factor</h3>
+  <p>Learns \(q_\phi(\mathbf{x}\mid\boldsymbol{\theta}) \approx \class{eq-blue}{p(\mathbf{x}\mid\boldsymbol{\theta})}\), then applies <b>Bayes' theorem explicitly</b> at inference time: \(p(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}}) \propto q_\phi(\mathbf{x}_{\mathrm{obs}}\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})\). Lets you swap priors or combine multi-messenger likelihoods without retraining!</p>
+</div>
+<div class="card accent-brown">
+  <h3><span class="badge">NRE</span> Likelihood-to-evidence ratio</h3>
+  <p>Learns \(r_\omega(\boldsymbol{\theta},\mathbf{x}) \approx \class{eq-green}{p(\mathbf{x}\mid\boldsymbol{\theta})/p(\mathbf{x}) = p(\boldsymbol{\theta}\mid\mathbf{x})/p(\boldsymbol{\theta})}\) via binary classification, then multiplies explicitly by \(p(\boldsymbol{\theta})\) via Bayes' rule: \(p(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}}) \approx r_\omega(\boldsymbol{\theta},\mathbf{x}_{\mathrm{obs}})\,p(\boldsymbol{\theta})\).</p>
+</div>
+</div>
+<div class="callout mm step">
+<b>Unifying principle across all of multi-messenger astrophysics:</b> Whether you evaluate a closed-form Whittle likelihood (LVK <code>Bilby</code>), a Poisson likelihood (IceCube / Fermi / <code>Gammapy</code>), or a neural SBI surrogate (<code>DINGO</code>, <code>peregrine</code>, <code>saqqara</code>), <b>solving the inverse problem always means computing the Bayesian posterior \(p(\boldsymbol{\theta}\mid\mathbf{x}_{\mathrm{obs}})\)</b>.
+</div>
+</section>
